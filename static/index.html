@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css?v=0.1.3">
+  <link rel="stylesheet" href="/static/styles.css?v=0.1.4">
 </head>
 <body>
   <div class="app-shell">
@@ -46,7 +46,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="pulse-dot"></span><span>READ-ONLY EXPLORER</span></div>
-        <div class="sidebar-foot">TONSCOPE <span>v0.1.3</span></div>
+        <div class="sidebar-foot">TONSCOPE <span>v0.1.4</span></div>
       </div>
     </aside>
 
@@ -88,7 +88,7 @@
           </div>
           <div class="content-grid">
             <section class="panel panel-wide">
-              <div class="panel-head"><div><span class="eyebrow">ON-CHAIN ACTIVITY</span><h3>Latest masterchain blocks</h3></div><button class="text-button" data-open="blocks">VIEW ALL ↗</button></div>
+              <div class="panel-head"><div><span class="eyebrow">ON-CHAIN ACTIVITY</span><h3>Latest blocks · all workchains</h3></div><button class="text-button" data-open="blocks">VIEW ALL ↗</button></div>
               <div id="overviewBlocks" class="table-wrap"><div class="loading">Fetching latest blocks<span class="loading-dots">...</span></div></div>
             </section>
             <section class="panel">
@@ -100,7 +100,7 @@
         </section>
 
         <section id="view-blocks" class="view">
-          <div class="section-heading"><div><span class="eyebrow">CHAIN DATA</span><h2>Masterchain blocks</h2><p class="section-copy">Browse recent masterchain block references from the selected network.</p></div><button class="outline-button" id="refreshBlocks">↻ REFRESH</button></div>
+          <div class="section-heading"><div><span class="eyebrow">CHAIN DATA</span><h2>Latest blocks across all workchains</h2><p class="section-copy">Includes Masterchain and Shardchain records, sorted by generation time. Transaction counts are supplied by TON Center.</p></div><button class="outline-button" id="refreshBlocks">↻ REFRESH</button></div>
           <div class="panel"><div id="blocksTable" class="table-wrap"><div class="loading">Loading blocks…</div></div></div>
         </section>
 
@@ -144,6 +144,6 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script src="/static/app.js?v=0.1.3" defer></script>
+  <script src="/static/app.js?v=0.1.4" defer></script>
 </body>
 </html>
