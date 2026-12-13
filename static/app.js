@@ -23,7 +23,7 @@ function dateFromUnix(value) {
   if (!value) return "—";
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value);
-  return new Date(n * 1000).toLocaleString();
+  return new Date(n * 1000).toLocaleString("en-GB", { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + " UTC";
 }
 async function api(path) {
   const join = path.includes("?") ? "&" : "?";
@@ -53,7 +53,7 @@ function errorBox(error) {
 }
 function blockRows(data) {
   const items = rowsFrom(data, ["blocks"]);
-  return table(["SEQNO","WORKCHAIN","SHARD","TRANSACTIONS","GENERATION TIME"], items.map(b =>
+  return table(["SEQNO","WORKCHAIN","SHARD","TX COUNT","GENERATION TIME (UTC)"], items.map(b =>
     "<tr>" + cell(number(b.seqno),true) + cell(b.workchain) + cell(short(b.shard,12,5),true) + cell(number(b.tx_count)) + cell(dateFromUnix(b.gen_utime)) + "</tr>"));
 }
 function transactionRows(data) {
