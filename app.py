@@ -176,6 +176,9 @@ async def search(q: str = Query(..., min_length=1, max_length=128), network: str
     value = q.strip()
     if not value:
         raise HTTPException(status_code=400, detail="Enter an address, transaction hash, or block number.")
+    if value.lower().endswith(".ton"):
+        data = await ton_get("/dns/records", {"domain": value.lower().rstrip("."), "limit": 20, "offset": 0}, network)
+        return {"type": "domain", "query": value, "data": data}
     if value.isdigit():
         data = await ton_get("/blocks", {"workchain": -1, "seqno": int(value), "limit": 10}, network)
         return {"type": "block", "query": value, "data": data}
