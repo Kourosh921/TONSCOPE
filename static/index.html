@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=0.1.2">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="/" aria-label="TONSCOPE home">
         <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span class="brand-name">TON<span>SCOPE</span><small>BLOCKCHAIN INTELLIGENCE</small></span>
+        <span class="brand-lockup"><span class="brand-name">TON<span>SCOPE</span></span><span class="brand-tagline">BLOCKCHAIN INTELLIGENCE</span></span>
       </a>
       <div class="network-switch">
-        <span class="eyebrow">NETWORK</span>
+        <label class="eyebrow" for="networkSelect">NETWORK</label>
         <select id="networkSelect" aria-label="Select network">
           <option value="mainnet">TON Mainnet</option>
           <option value="testnet">TON Testnet</option>
@@ -40,7 +40,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="pulse-dot"></span><span>READ-ONLY EXPLORER</span></div>
-        <div class="sidebar-foot">TONSCOPE <span>v0.1.0</span></div>
+        <div class="sidebar-foot">TONSCOPE <span>v0.1.2</span></div>
       </div>
     </aside>
 
@@ -138,6 +138,6 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=0.1.2" defer></script>
 </body>
 </html>
