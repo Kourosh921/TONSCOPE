@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 import time
@@ -8,17 +9,20 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 MAINNET_API = "https://toncenter.com/api/v3"
 TESTNET_API = "https://testnet.toncenter.com/api/v3"
 TIMEOUT = float(os.getenv("TON_API_TIMEOUT", "12"))
 API_KEY = os.getenv("TONCENTER_API_KEY", "").strip()
+CACHE_SECONDS = 25
+STALE_SECONDS = 180
 
 app = FastAPI(title="TONSCOPE API", description="Read-only TON blockchain explorer API", version=APP_VERSION)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 _cache: dict[str, tuple[float, Any]] = {}
-CACHE_SECONDS = 8
+_provider_lock = asyncio.Lock()
+_last_provider_request = 0.0
 
 
 def api_base(network: str) -> str:
@@ -28,6 +32,8 @@ def api_base(network: str) -> str:
 
 
 async def ton_get(path: str, params: dict[str, Any] | None = None, network: str = "mainnet") -> Any:
+    global _last_provider_request
+
     base = api_base(network)
     clean_params = {k: v for k, v in (params or {}).items() if v is not None}
     cache_key = f"{network}:{path}:{sorted(clean_params.items())}"
@@ -36,27 +42,63 @@ async def ton_get(path: str, params: dict[str, Any] | None = None, network: str 
     if cached and now - cached[0] < CACHE_SECONDS:
         return cached[1]
 
-    headers = {"Accept": "application/json", "User-Agent": "TONSCOPE/0.1"}
+    headers = {"Accept": "application/json", "User-Agent": "TONSCOPE/0.1.1"}
     if API_KEY:
         headers["X-API-Key"] = API_KEY
 
-    try:
-        async with httpx.AsyncClient(timeout=TIMEOUT) as client:
-            response = await client.get(f"{base}{path}", params=clean_params, headers=headers)
-            response.raise_for_status()
-            data = response.json()
-    except httpx.TimeoutException:
-        raise HTTPException(status_code=504, detail="TON data provider timed out. Please retry shortly.")
-    except httpx.HTTPStatusError as exc:
-        status = exc.response.status_code
-        if status == 429:
-            raise HTTPException(status_code=503, detail="TON data provider rate limit reached. Please retry shortly.")
-        raise HTTPException(status_code=502, detail=f"TON data provider returned HTTP {status}.")
-    except (httpx.HTTPError, ValueError):
-        raise HTTPException(status_code=502, detail="Could not read a valid response from the TON data provider.")
+    async with _provider_lock:
+        # Recheck after waiting: another request may have filled this cache entry.
+        now = time.monotonic()
+        cached = _cache.get(cache_key)
+        if cached and now - cached[0] < CACHE_SECONDS:
+            return cached[1]
 
-    _cache[cache_key] = (now, data)
-    return data
+        try:
+            if not API_KEY:
+                wait_for = 1.1 - (time.monotonic() - _last_provider_request)
+                if wait_for > 0:
+                    await asyncio.sleep(wait_for)
+
+            async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+                response = None
+                for attempt in range(3):
+                    response = await client.get(
+                        f"{base}{path}", params=clean_params, headers=headers
+                    )
+                    if response.status_code not in {429, 500, 502, 503, 504} or attempt == 2:
+                        break
+                    retry_after = response.headers.get("Retry-After")
+                    try:
+                        delay = min(max(float(retry_after), 1.0), 4.0) if retry_after else 1.2 * (attempt + 1)
+                    except ValueError:
+                        delay = 1.2 * (attempt + 1)
+                    await asyncio.sleep(delay)
+
+                _last_provider_request = time.monotonic()
+                response.raise_for_status()
+                data = response.json()
+
+        except httpx.TimeoutException:
+            stale = _cache.get(cache_key)
+            if stale and time.monotonic() - stale[0] < STALE_SECONDS:
+                return stale[1]
+            raise HTTPException(status_code=504, detail="TON data provider timed out. Please retry shortly.")
+        except httpx.HTTPStatusError as exc:
+            stale = _cache.get(cache_key)
+            if stale and time.monotonic() - stale[0] < STALE_SECONDS:
+                return stale[1]
+            status = exc.response.status_code
+            if status == 429:
+                raise HTTPException(status_code=503, detail="TON Center public rate limit reached. Cached data is used when available; please retry shortly.")
+            raise HTTPException(status_code=502, detail=f"TON data provider returned HTTP {status}.")
+        except (httpx.HTTPError, ValueError):
+            stale = _cache.get(cache_key)
+            if stale and time.monotonic() - stale[0] < STALE_SECONDS:
+                return stale[1]
+            raise HTTPException(status_code=502, detail="Could not read a valid response from the TON data provider.")
+
+        _cache[cache_key] = (time.monotonic(), data)
+        return data
 
 
 @app.get("/", include_in_schema=False)
@@ -151,4 +193,5 @@ async def provider_status(network: str = "mainnet"):
     started = time.monotonic()
     await ton_get("/masterchainInfo", network=network)
     return {"status": "online", "network": network, "latency_ms": round((time.monotonic() - started) * 1000),
-            "provider": "TON Center API v3", "api_key_configured": bool(API_KEY)}
+            "provider": "TON Center API v3", "api_key_configured": bool(API_KEY),
+            "access_mode": "authenticated" if API_KEY else "public_rate_limited"}
