@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="TONSCOPE — next-generation TON blockchain explorer and analytics.">
+  <title>TONSCOPE — TON Blockchain Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="TONSCOPE home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-name">TON<span>SCOPE</span><small>BLOCKCHAIN INTELLIGENCE</small></span>
+      </a>
+      <div class="network-switch">
+        <span class="eyebrow">NETWORK</span>
+        <select id="networkSelect" aria-label="Select network">
+          <option value="mainnet">TON Mainnet</option>
+          <option value="testnet">TON Testnet</option>
+        </select>
+      </div>
+      <nav class="nav">
+        <span class="nav-label">EXPLORER</span>
+        <button class="nav-item active" data-view="overview"><i>◈</i> Overview</button>
+        <button class="nav-item" data-view="blocks"><i>▦</i> Blocks</button>
+        <button class="nav-item" data-view="transactions"><i>⇄</i> Transactions</button>
+        <button class="nav-item" data-view="accounts"><i>◉</i> Accounts</button>
+        <span class="nav-label nav-gap">ECOSYSTEM</span>
+        <button class="nav-item" data-view="tokens"><i>◇</i> Jettons</button>
+        <button class="nav-item" data-view="nfts"><i>▧</i> NFTs</button>
+        <button class="nav-item" data-view="validators"><i>⬡</i> Validators</button>
+        <span class="nav-label nav-gap">DEVELOPERS</span>
+        <button class="nav-item" data-view="api"><i>⌘</i> API status</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="pulse-dot"></span><span>READ-ONLY EXPLORER</span></div>
+        <div class="sidebar-foot">TONSCOPE <span>v0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuButton" aria-label="Open menu">☰</button>
+        <div class="crumb">TON NETWORK <span>/</span> <b id="crumbName">OVERVIEW</b></div>
+        <div class="top-actions">
+          <div class="live-status"><span class="pulse-dot"></span><span id="liveLabel">CONNECTING</span></div>
+          <a class="icon-link" href="https://docs.ton.org/" target="_blank" rel="noreferrer" title="TON documentation">↗</a>
+        </div>
+      </header>
+
+      <section class="page">
+        <div class="hero">
+          <div>
+            <div class="overline"><span class="overline-line"></span> THE NEXT GENERATION TON BLOCKCHAIN EXPLORER</div>
+            <h1>See the network<span class="accent">.</span><br><span class="muted-heading">Understand every move.</span></h1>
+            <p class="hero-copy">Explore blocks, transactions, accounts and the TON ecosystem with real on-chain data.</p>
+          </div>
+          <div class="hero-orb" aria-hidden="true"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core">TON</div><div class="orb-cross"></div></div>
+        </div>
+
+        <form class="search-bar" id="searchForm">
+          <span class="search-symbol">⌕</span>
+          <input id="searchInput" autocomplete="off" placeholder="Search by address, transaction hash or block number..." aria-label="Search the TON blockchain">
+          <kbd>ENTER ↵</kbd>
+          <button type="submit">EXPLORE <span>→</span></button>
+        </form>
+        <div id="searchResult" class="search-result hidden"></div>
+
+        <section id="view-overview" class="view active-view">
+          <div class="section-heading"><div><span class="eyebrow">NETWORK SNAPSHOT</span><h2>Live network overview</h2></div><span class="updated" id="updatedAt">Waiting for data…</span></div>
+          <div class="stats-grid">
+            <article class="stat-card stat-featured"><div class="stat-top"><span>MASTERCHAIN HEIGHT</span><span class="stat-icon">▦</span></div><div class="stat-value" id="statHeight">—</div><div class="stat-foot"><span class="status-chip">● LIVE DATA</span><span>Latest indexed block</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>NETWORK</span><span class="stat-icon">◈</span></div><div class="stat-value stat-text" id="statNetwork">MAINNET</div><div class="stat-foot">TON blockchain</div></article>
+            <article class="stat-card"><div class="stat-top"><span>DATA PROVIDER</span><span class="stat-icon">⌁</span></div><div class="stat-value stat-text">TON CENTER</div><div class="stat-foot">Indexed API v3</div></article>
+            <article class="stat-card"><div class="stat-top"><span>API STATUS</span><span class="stat-icon">⌘</span></div><div class="stat-value stat-text" id="statApi">CHECKING</div><div class="stat-foot" id="statLatency">Checking provider connection</div></article>
+          </div>
+          <div class="content-grid">
+            <section class="panel panel-wide">
+              <div class="panel-head"><div><span class="eyebrow">ON-CHAIN ACTIVITY</span><h3>Latest masterchain blocks</h3></div><button class="text-button" data-open="blocks">VIEW ALL ↗</button></div>
+              <div id="overviewBlocks" class="table-wrap"><div class="loading">Fetching latest blocks<span class="loading-dots">...</span></div></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><span class="eyebrow">RECENT ACTIVITY</span><h3>Latest transactions</h3></div><button class="text-button" data-open="transactions">VIEW ALL ↗</button></div>
+              <div id="overviewTransactions" class="activity-list"><div class="loading">Loading transactions…</div></div>
+            </section>
+          </div>
+          <div class="disclaimer"><span>ⓘ</span> Data is supplied by TON Center API v3 and may be delayed or incomplete. TONSCOPE is an independent, read-only interface.</div>
+        </section>
+
+        <section id="view-blocks" class="view">
+          <div class="section-heading"><div><span class="eyebrow">CHAIN DATA</span><h2>Masterchain blocks</h2><p class="section-copy">Browse recent masterchain block references from the selected network.</p></div><button class="outline-button" id="refreshBlocks">↻ REFRESH</button></div>
+          <div class="panel"><div id="blocksTable" class="table-wrap"><div class="loading">Loading blocks…</div></div></div>
+        </section>
+
+        <section id="view-transactions" class="view">
+          <div class="section-heading"><div><span class="eyebrow">CHAIN ACTIVITY</span><h2>Transactions</h2><p class="section-copy">Search a transaction hash above or inspect the latest indexed transactions.</p></div><button class="outline-button" id="refreshTransactions">↻ REFRESH</button></div>
+          <div class="panel"><div id="transactionsTable" class="table-wrap"><div class="loading">Loading transactions…</div></div></div>
+        </section>
+
+        <section id="view-accounts" class="view">
+          <div class="section-heading"><div><span class="eyebrow">ADDRESS INTELLIGENCE</span><h2>Account explorer</h2><p class="section-copy">Enter a TON address in the search field to inspect its on-chain state and balance.</p></div></div>
+          <div class="feature-empty"><div class="empty-symbol">◉</div><h3>Explore any TON account</h3><p>Paste a raw or user-friendly TON address into the search bar above. TONSCOPE will query the account state from the selected network.</p></div>
+          <div id="accountResult"></div>
+        </section>
+
+        <section id="view-tokens" class="view">
+          <div class="section-heading"><div><span class="eyebrow">TON ECOSYSTEM</span><h2>Jetton directory</h2><p class="section-copy">Token master contracts indexed by TON Center.</p></div><button class="outline-button" id="refreshTokens">↻ REFRESH</button></div>
+          <div class="panel"><div id="tokensTable" class="table-wrap"><div class="loading">Loading jettons…</div></div></div>
+        </section>
+
+        <section id="view-nfts" class="view">
+          <div class="section-heading"><div><span class="eyebrow">DIGITAL COLLECTIBLES</span><h2>NFT collections</h2><p class="section-copy">Collection contracts indexed on the TON blockchain.</p></div><button class="outline-button" id="refreshNfts">↻ REFRESH</button></div>
+          <div class="panel"><div id="nftsTable" class="table-wrap"><div class="loading">Loading collections…</div></div></div>
+        </section>
+
+        <section id="view-validators" class="view">
+          <div class="section-heading"><div><span class="eyebrow">NETWORK CONSENSUS</span><h2>Validator cycles</h2><p class="section-copy">Validator election and cycle information when available from the indexer.</p></div><button class="outline-button" id="refreshValidators">↻ REFRESH</button></div>
+          <div class="panel"><div id="validatorsTable" class="table-wrap"><div class="loading">Loading validator data…</div></div></div>
+        </section>
+
+        <section id="view-api" class="view">
+          <div class="section-heading"><div><span class="eyebrow">DEVELOPER RESOURCES</span><h2>API & service status</h2><p class="section-copy">Health of the TONSCOPE application and its upstream blockchain data provider.</p></div><button class="outline-button" id="refreshApi">↻ CHECK STATUS</button></div>
+          <div class="status-grid">
+            <article class="panel status-card"><span class="eyebrow">APPLICATION</span><h3 id="appStatus">Operational</h3><p>TONSCOPE web service</p><span class="status-chip">● HEALTH ENDPOINT</span></article>
+            <article class="panel status-card"><span class="eyebrow">UPSTREAM PROVIDER</span><h3 id="providerStatus">Checking…</h3><p>TON Center API v3</p><span class="status-chip" id="providerLatency">Waiting for response</span></article>
+          </div>
+          <div class="panel api-docs"><span class="eyebrow">PUBLIC API ROUTES</span><h3>Available endpoints</h3><code>GET /api/network</code><code>GET /api/blocks</code><code>GET /api/transactions</code><code>GET /api/account/{address}</code><code>GET /api/search?q={query}</code><a href="/docs" target="_blank" rel="noreferrer">OPEN INTERACTIVE API DOCS ↗</a></div>
+        </section>
+      </section>
+
+      <footer class="footer"><span>© 2026 TONSCOPE</span><span>BUILT FOR THE OPEN TON NETWORK</span><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">TON DOCUMENTATION ↗</a></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
