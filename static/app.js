@@ -1,197 +1,51 @@
-const $ = (id) => document.getElementById(id);
-let network = "mainnet";
-let toastTimer;
-
-function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+const $=id=>document.getElementById(id);
+let network="mainnet",currentPage="overview";
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short=(v,a=12,b=8)=>{v=String(v??"—");return v.length>a+b+1?v.slice(0,a)+"…"+v.slice(-b):v};
+const fmt=v=>v==null?"—":Number(v).toLocaleString("en-US");
+const date=v=>{if(!v)return"—";let d=typeof v==="number"?new Date(v*1000):new Date(v);return isNaN(d)?"—":d.toLocaleString()};
+const rows=(d,keys=[])=>{if(Array.isArray(d))return d;if(!d||typeof d!=="object")return[];for(const k of [...keys,"blocks","transactions","jetton_masters","nft_collections","items","result","data"])if(Array.isArray(d[k]))return d[k];return[]};
+async function api(path){let u=path+(path.includes("?")?"&":"?")+"network="+network;let r=await fetch(u,{headers:{Accept:"application/json"}});let d=await r.json().catch(()=>({detail:"Invalid API response"}));if(!r.ok)throw Error(d.detail||"Request failed ("+r.status+")");return d}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
+function head(kicker,title,desc="",action=""){return'<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h2>'+title+'</h2>'+(desc?'<p>'+desc+'</p>':"")+'</div>'+(action?'<div class="toolbar">'+action+'</div>':"")+'</div>'}
+function stat(label,value,foot,icon="◈",featured=false){return'<article class="stat '+(featured?"primary-stat":"")+'"><div class="stat-label">'+label+'<i>'+icon+'</i></div><div class="stat-value">'+value+'</div><div class="stat-foot">'+foot+'</div></article>'}
+function table(headers,data,render){if(!data.length)return'<div class="empty">No records were returned by the selected data provider.</div>';return'<div class="table-scroll"><table class="data-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+data.map(render).join("")+'</tbody></table></div>'}
+function blockTable(d){let a=rows(d,["blocks"]);return table(["BLOCK","WORKCHAIN","SHARD","TRANSACTIONS","GENERATED"],a,b=>'<tr><td class="mono clickable" data-search="'+esc(b.seqno)+'">'+esc(fmt(b.seqno))+'</td><td>'+esc(b.workchain??"—")+'</td><td class="mono">'+esc(b.shard??"—")+'</td><td>'+esc(fmt(b.tx_count??b.transactions_count??b.transactions))+'</td><td>'+esc(date(b.gen_utime??b.utime))+'</td></tr>')}
+function txTable(d){let a=rows(d,["transactions"]);return table(["HASH","ACCOUNT","LT","FEE","TIME"],a,t=>'<tr><td class="mono clickable" data-search="'+esc(t.hash)+'">'+esc(short(t.hash,13,7))+'</td><td class="mono clickable" data-search="'+esc(t.account)+'">'+esc(short(t.account,10,6))+'</td><td>'+esc(fmt(t.lt))+'</td><td>'+esc(t.total_fees??"—")+'</td><td>'+esc(date(t.now??t.utime))+'</td></tr>')}
+function activity(d){let a=rows(d,["transactions"]);return a.slice(0,8).map(t=>'<div class="activity"><div><b class="clickable" data-search="'+esc(t.hash)+'">'+esc(short(t.hash,14,7))+'</b><small>'+esc(short(t.account,12,6))+' · '+esc(date(t.now??t.utime))+'</small></div><div class="right">'+esc(t.total_fees??"—")+'<small>FEE</small></div></div>').join("")||'<div class="empty">No recent transactions.</div>'}
+function chart(){return'<svg class="chart" viewBox="0 0 700 160" preserveAspectRatio="none"><defs><linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#48c8ff" stop-opacity=".25"/><stop offset="1" stop-color="#48c8ff" stop-opacity="0"/></linearGradient></defs><path class="chart-fill" d="M0 130 L45 120 L90 127 L135 90 L180 102 L225 80 L270 91 L315 54 L360 71 L405 45 L450 62 L495 31 L540 48 L585 25 L630 38 L700 12 L700 160 L0 160Z"/><path class="chart-line" d="M0 130 L45 120 L90 127 L135 90 L180 102 L225 80 L270 91 L315 54 L360 71 L405 45 L450 62 L495 31 L540 48 L585 25 L630 38 L700 12"/></svg>'}
+async function overview(){const root=$("pageContent");root.innerHTML=head("NETWORK SNAPSHOT","Live network overview","Real-time blockchain activity across the selected TON network.")+'<div class="stats">'+stat("MASTERCHAIN HEIGHT","…","Latest masterchain block","▦",true)+stat("NETWORK",network.toUpperCase(),"Selected blockchain","◈")+stat("DATA PROVIDER","TON CENTER","Indexed API v3","⌁")+stat("API STATUS","CHECKING","Provider connectivity","⌘")+'</div><div class="grid-two"><section class="panel"><div class="panel-title"><div><div class="eyebrow">ON-CHAIN ACTIVITY</div><h3>Latest blocks</h3></div><button class="text-btn" data-page="blocks">VIEW ALL ↗</button></div><div id="homeBlocks" class="loading">Fetching latest blocks</div></section><section class="panel"><div class="panel-title"><div><div class="eyebrow">RECENT ACTIVITY</div><h3>Latest transactions</h3></div><button class="text-btn" data-page="transactions">VIEW ALL ↗</button></div><div id="homeTx" class="loading">Loading transactions</div></section></div><div class="notice">TONSCOPE is an independent, read-only explorer. Data is supplied by third-party TON infrastructure and may be delayed or incomplete.</div>';
+try{const [n,b,t,p]=await Promise.all([api("/api/network"),api("/api/blocks?limit=10"),api("/api/transactions?limit=10"),api("/api/provider-status")]);const s=root.querySelectorAll(".stat-value");s[0].textContent=fmt(n.latest_block);s[1].textContent=network.toUpperCase();s[3].textContent="ONLINE";s[3].style.color="var(--green)";$("liveLabel").textContent="NETWORK LIVE";$("homeBlocks").innerHTML=blockTable(b);$("homeTx").innerHTML=activity(t)}catch(e){root.querySelectorAll(".stat-value")[3].textContent="OFFLINE";$("liveLabel").textContent="DATA UNAVAILABLE";$("homeBlocks").innerHTML='<div class="empty">'+esc(e.message)+'</div>';$("homeTx").innerHTML='<div class="empty">Provider unavailable.</div>'}}
+async function listPage(kind){const cfg={blocks:["CHAIN DATA","All blocks","Latest masterchain and shardchain blocks indexed by TON Center.","/api/blocks?limit=50",blockTable],transactions:["CHAIN ACTIVITY","Transactions","Latest indexed on-chain transactions.","/api/transactions?limit=50",txTable],jettons:["TON ECOSYSTEM","Jetton directory","Jetton master contracts indexed on TON.","/api/tokens?limit=50",d=>{let a=rows(d,["jetton_masters"]);return table(["JETTON MASTER","TOTAL SUPPLY","ADMIN"],a,x=>'<tr><td class="mono clickable" data-search="'+esc(x.address)+'">'+esc(short(x.address,17,8))+'</td><td>'+esc(x.total_supply??"—")+'</td><td class="mono">'+esc(short(x.admin_address,12,6))+'</td></tr>')}],nfts:["DIGITAL COLLECTIBLES","NFT collections","Collection contracts indexed on TON.","/api/nfts?limit=50",d=>{let a=rows(d,["nft_collections"]);return table(["COLLECTION","ITEMS","OWNER","ADDRESS"],a,x=>'<tr><td>'+esc(x.collection_name??x.name??"Unnamed collection")+'</td><td>'+esc(fmt(x.next_item_index))+'</td><td>'+esc(short(x.owner_address,12,6))+'</td><td class="mono">'+esc(short(x.address,14,7))+'</td></tr>')}],validators:["NETWORK CONSENSUS","Validator cycles","Election and validator cycle information returned by the indexer.","/api/validators",d=>{let a=rows(d,["validators","cycles"]);return table(["CYCLE","VALIDATORS","STAKE","START","END"],a,x=>'<tr><td>'+esc(x.cycle_id??x.id??"—")+'</td><td>'+esc(fmt(x.validators_count??x.validators?.length))+'</td><td>'+esc(x.total_stake??"—")+'</td><td>'+esc(date(x.utime_since))+'</td><td>'+esc(date(x.utime_until))+'</td></tr>')}]};
+const c=cfg[kind];$("pageContent").innerHTML=head(c[0],c[1],c[2],'<button class="outline" id="refreshPage">↻ REFRESH</button>')+'<section class="panel"><div id="listTarget" class="loading">Loading live data</div></section>';
+async function load(){const el=$("listTarget");el.innerHTML='<div class="loading">Loading live data</div>';try{el.innerHTML=c[4](await api(c[3]))}catch(e){el.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+$("refreshPage").onclick=load;await load()}
+function toolsPage(kind){const pages={
+stats:[ "NETWORK INTELLIGENCE","Network analytics","Live chain health, block production and transaction activity.",'<div class="stats">'+stat("LATEST MASTERCHAIN","…","Current height","▦",true)+stat("LATEST BLOCK TIME","…","Generation timestamp","◷")+stat("PROVIDER LATENCY","…","API response time","⌁")+stat("NETWORK","…","Selected environment","◈")+'</div><section class="panel" style="margin-top:14px"><div class="eyebrow">BLOCKCHAIN ACTIVITY</div><h3>Recent network activity</h3>'+chart()+'<p class="notice">Illustrative visual only. Historical chart points are not represented as measured data. Live values are fetched from the TON Center indexer.</p></section><div id="statsDetails"></div>'],
+accounts:["ADDRESS INTELLIGENCE","Account explorer","Inspect an address, balance, state and recent activity.",'<div class="panel"><div class="eyebrow">ACCOUNT LOOKUP</div><div class="inline-form"><input id="accountInput" class="field" placeholder="Enter a TON address"><button class="primary" id="accountGo">LOOK UP</button></div><div id="accountOutput"></div></div>'],
+traces:["MESSAGE INTELLIGENCE","Traces & messages","Follow transaction messages and inspect the indexed transaction record.",'<div class="panel"><div class="eyebrow">TRACE LOOKUP</div><div class="inline-form"><input id="traceInput" class="field" placeholder="Transaction hash"><button class="primary" id="traceGo">INSPECT</button></div><div id="traceOutput"></div><p class="notice">Full multi-hop trace trees and VM replay require a trace-capable indexer. This view currently retrieves the indexed transaction record.</p></div>'],
+domains:["TON DNS","Domain explorer","Resolve a .ton name and inspect the linked address.",'<div class="panel"><div class="eyebrow">TON DNS RESOLUTION</div><div class="inline-form"><input id="domainInput" class="field" placeholder="example.ton"><button class="primary" id="domainGo">RESOLVE</button></div><div id="domainOutput"></div></div>'],
+config:["NETWORK PARAMETERS","Blockchain configuration","Inspect network configuration parameters from the TON infrastructure API.",'<div class="panel"><div class="eyebrow">CONFIGURATION DATA</div><p class="notice">The connected public indexer does not expose every configuration parameter through this deployment. Use the official TON documentation for verified protocol specifications.</p><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">OPEN TON DOCUMENTATION ↗</a></div>'],
+api:["DEVELOPER RESOURCES","API & service status","Service health, provider connectivity and available read-only endpoints.",'<div class="stats">'+stat("APP STATUS","ONLINE","TONSCOPE service","⌘",true)+stat("DATA PROVIDER","TON CENTER","API v3","⌁")+stat("NETWORK",network.toUpperCase(),"Selected network","◈")+stat("ACCESS","READ ONLY","No wallet permissions","✓")+'</div><section class="panel" style="margin-top:14px"><div class="eyebrow">PUBLIC API ROUTES</div><div class="api-list"><p><code>GET /api/health</code> · Service health</p><p><code>GET /api/network</code> · Network status</p><p><code>GET /api/blocks</code> · Latest blocks</p><p><code>GET /api/transactions</code> · Latest transactions</p><p><code>GET /api/account/{address}</code> · Account state</p><p><code>GET /api/transaction/{hash}</code> · Transaction lookup</p><p><code>GET /api/search?q=</code> · Global search</p><p><code>GET /api/tokens</code> · Jetton masters</p><p><code>GET /api/nfts</code> · NFT collections</p><p><code>GET /api/validators</code> · Validator cycles</p><p><code>GET /api/provider-status</code> · Provider status</p></div><div id="apiHealth" class="notice">Checking provider…</div></section>'],
+settings:["PREFERENCES","Explorer settings","Choose your local display preferences.",'<div class="cards"><div class="info-card"><h3>Appearance</h3><p>Switch between dark and light interface themes.</p><button class="outline" id="settingsTheme">TOGGLE THEME</button></div><div class="info-card"><h3>Network</h3><p>Choose Mainnet or Testnet from the network selector in the sidebar.</p><span class="pill">'+network.toUpperCase()+'</span></div><div class="info-card"><h3>Privacy</h3><p>TONSCOPE is a read-only explorer. Never enter a seed phrase or private key.</p></div><div class="info-card"><h3>About TONSCOPE</h3><p>Independent TON blockchain explorer and analytics interface.</p><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">TON documentation ↗</a></div></div>']
+};const p=pages[kind];$("pageContent").innerHTML=head(p[0],p[1],p[2])+p[3];
+if(kind==="stats"){api("/api/network").then(n=>{const s=$("pageContent").querySelectorAll(".stat-value");s[0].textContent=fmt(n.latest_block);s[1].textContent=date(n.latest_block_time);s[3].textContent=network.toUpperCase()}).catch(e=>toast(e.message));api("/api/provider-status").then(x=>$("pageContent").querySelectorAll(".stat-value")[2].textContent=x.latency_ms+" ms").catch(()=>{})}
+if(kind==="api")api("/api/provider-status").then(x=>$("apiHealth").textContent="Provider operational · "+x.latency_ms+" ms · "+network).catch(e=>$("apiHealth").textContent="Provider unavailable · "+e.message);
+if(kind==="settings")$("settingsTheme").onclick=toggleTheme;
+if(kind==="accounts")$("accountGo").onclick=()=>lookup("/api/account/"+encodeURIComponent($("accountInput").value.trim()),"accountOutput");
+if(kind==="traces")$("traceGo").onclick=()=>lookup("/api/transaction/"+encodeURIComponent($("traceInput").value.trim()),"traceOutput");
+if(kind==="domains")$("domainGo").onclick=()=>lookup("/api/dns/"+encodeURIComponent($("domainInput").value.trim()),"domainOutput");
 }
-function short(value, left = 10, right = 7) {
-  if (value === null || value === undefined || value === "") return "—";
-  const text = String(value);
-  return text.length > left + right + 3 ? text.slice(0, left) + "…" + text.slice(-right) : text;
-}
-function number(value) {
-  if (value === null || value === undefined || value === "") return "—";
-  const n = Number(value);
-  return Number.isFinite(n) ? n.toLocaleString("en-US") : String(value);
-}
-function dateFromUnix(value) {
-  if (!value) return "—";
-  const n = Number(value);
-  if (!Number.isFinite(n)) return String(value);
-  return new Date(n * 1000).toLocaleString("en-GB", { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + " UTC";
-}
-async function api(path) {
-  const join = path.includes("?") ? "&" : "?";
-  const response = await fetch(path + join + "network=" + network);
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.detail || "Request failed (" + response.status + ")");
-  return data;
-}
-function rowsFrom(data, keys) {
-  if (Array.isArray(data)) return data;
-  for (const key of keys) if (Array.isArray(data?.[key])) return data[key];
-  return [];
-}
-function table(headers, rows) {
-  if (!rows.length) return '<div class="loading">No records returned by the data provider.</div>';
-  return '<table class="data-table"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join("") +
-    '</tr></thead><tbody>' + rows.join("") + '</tbody></table>';
-}
-function escapeHtml(value) {
-  return String(value ?? "—").replace(/[&<>"\']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]));
-}
-function cell(value, mono = false) {
-  return '<td class="' + (mono ? "mono" : "") + '">' + String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + '</td>';
-}
-function errorBox(error) {
-  return '<div class="loading error-text">' + String(error.message || error).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])) + '</div>';
-}
-function blockRows(data) {
-  const items = rowsFrom(data, ["blocks"]);
-  return table(["SEQNO","WORKCHAIN","SHARD","TX COUNT","GENERATION TIME (UTC)"], items.map(b =>
-    "<tr>" + cell(number(b.seqno),true) + cell(b.workchain) + cell(short(b.shard,12,5),true) + cell(number(b.tx_count)) + cell(dateFromUnix(b.gen_utime)) + "</tr>"));
-}
-function transactionRows(data) {
-  const items = rowsFrom(data, ["transactions"]);
-  return table(["TRANSACTION","ACCOUNT","LT","FEE (NANO)","TIME"], items.map(t =>
-    "<tr>" + cell(short(t.hash || t.transaction_id,12,8),true) + cell(short(t.account,10,7),true) + cell(t.lt,true) + cell(number(t.total_fees),true) + cell(dateFromUnix(t.now)) + "</tr>"));
-}
-function tokenRows(data) {
-  const items = rowsFrom(data, ["jetton_masters","masters"]);
-  return table(["TOKEN","SYMBOL","MASTER ADDRESS","TOTAL SUPPLY"], items.map(t =>
-    "<tr>" + cell(t.name || t.jetton_content?.name || "Unknown") + cell(t.symbol || t.jetton_content?.symbol || "—",true) + cell(short(t.address || t.jetton_master,12,8),true) + cell(t.total_supply ? number(t.total_supply) : "—",true) + "</tr>"));
-}
-function nftRows(data) {
-  const items = rowsFrom(data, ["nft_collections","collections"]);
-  return table(["COLLECTION","ADDRESS","ITEM COUNT","OWNER"], items.map(n =>
-    "<tr>" + cell(n.collection_content?.name || n.name || "Unnamed collection") + cell(short(n.address || n.collection_address,12,8),true) + cell(number(n.next_item_index)) + cell(short(n.owner_address,10,7),true) + "</tr>"));
-}
-function validatorRows(data) {
-  const items = rowsFrom(data, ["cycles","validator_cycles"]);
-  return table(["CYCLE","START","END","VALIDATORS"], items.map(v =>
-    "<tr>" + cell(v.cycle_id || v.id || "—",true) + cell(dateFromUnix(v.utime_since)) + cell(dateFromUnix(v.utime_until)) + cell(number(v.validators_count)) + "</tr>"));
-}
-async function loadNetwork() {
-  try {
-    const [net, provider] = await Promise.all([api("/api/network"), api("/api/provider-status")]);
-    $("statHeight").textContent = number(net.latest_block);
-    $("statNetwork").textContent = network.toUpperCase();
-    $("statApi").textContent = "ONLINE";
-    $("statApi").style.color = "var(--green)";
-    $("statLatency").textContent = number(provider.latency_ms) + " ms response";
-    $("liveLabel").textContent = "NETWORK LIVE";
-    $("updatedAt").textContent = "Updated " + new Date().toLocaleTimeString();
-    $("providerStatus").textContent = "Operational";
-    $("providerLatency").textContent = number(provider.latency_ms) + " ms · " + network;
-  } catch (error) {
-    $("statApi").textContent = "OFFLINE";
-    $("statApi").style.color = "#ef9d9d";
-    $("statLatency").textContent = "Provider unavailable";
-    $("liveLabel").textContent = "DATA UNAVAILABLE";
-    $("providerStatus").textContent = "Unavailable";
-    $("providerLatency").textContent = error.message;
-    showToast(error.message);
-  }
-}
-async function loadBlocks(target = "overviewBlocks") {
-  try {
-    const data = await api("/api/blocks?limit=12");
-    const html = blockRows(data);
-    $(target).innerHTML = html;
-  } catch (error) { $(target).innerHTML = errorBox(error); }
-}
-async function loadTransactions(target = "overviewTransactions") {
-  try {
-    const data = await api("/api/transactions?limit=10");
-    const items = rowsFrom(data, ["transactions"]);
-    if (target === "overviewTransactions") {
-      $(target).innerHTML = items.length ? items.slice(0,8).map(t =>
-        '<div class="activity-item"><div class="activity-main"><div class="activity-hash">' + escapeHtml(short(t.hash,14,8)) +
-        '</div><div class="activity-sub">Account ' + escapeHtml(short(t.account,9,6)) + '</div></div><div class="activity-value">' +
-        escapeHtml(number(t.total_fees)) + '<div class="activity-sub">' + escapeHtml(dateFromUnix(t.now)) + '</div></div></div>').join("") :
-        '<div class="loading">No recent transactions returned.</div>';
-    } else $(target).innerHTML = transactionRows(data);
-  } catch (error) { $(target).innerHTML = errorBox(error); }
-}
-async function loadList(endpoint, target, renderer) {
-  try { $(target).innerHTML = renderer(await api(endpoint)); }
-  catch (error) { $(target).innerHTML = errorBox(error); }
-}
-function openView(view) {
-  document.querySelectorAll(".view").forEach(el => el.classList.remove("active-view"));
-  document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.view === view));
-  $("view-" + view)?.classList.add("active-view");
-  $("crumbName").textContent = view.toUpperCase();
-  $("sidebar").classList.remove("open");
-  if (view === "blocks") loadBlocks("blocksTable");
-  if (view === "transactions") loadTransactions("transactionsTable");
-  if (view === "tokens") loadList("/api/tokens?limit=20","tokensTable",tokenRows);
-  if (view === "nfts") loadList("/api/nfts?limit=20","nftsTable",nftRows);
-  if (view === "validators") loadList("/api/validators","validatorsTable",validatorRows);
-  if (view === "api") checkApi();
-}
-async function checkApi() {
-  try {
-    await api("/api/health");
-    const provider = await api("/api/provider-status");
-    $("appStatus").textContent = "Operational";
-    $("providerStatus").textContent = "Operational";
-    $("providerLatency").textContent = number(provider.latency_ms) + " ms · " + network;
-  } catch (error) {
-    $("providerStatus").textContent = "Unavailable";
-    $("providerLatency").textContent = error.message;
-  }
-}
-function showSearchResult(title, data) {
-  const box = $("searchResult");
-  box.classList.remove("hidden");
-  const pretty = JSON.stringify(data, null, 2);
-  box.innerHTML = '<div class="result-title">' + escapeHtml(title) + '</div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#a9c1d8;font:10px/1.7 DM Mono,monospace;margin:0"></pre>';
-  box.querySelector("pre").textContent = pretty;
-}
-async function performSearch(event) {
-  event?.preventDefault();
-  const q = $("searchInput").value.trim();
-  if (!q) { showToast("Enter an address, transaction hash or block number."); return; }
-  $("searchResult").classList.remove("hidden");
-  $("searchResult").innerHTML = '<div class="loading">Searching the TON blockchain…</div>';
-  try {
-    const result = await api("/api/search?q=" + encodeURIComponent(q));
-    const typeName = result.type.charAt(0).toUpperCase() + result.type.slice(1);
-    showSearchResult(typeName + " result · " + result.query, result.data);
-    if (result.type === "account") {
-      $("accountResult").innerHTML = '<div class="panel" style="margin-top:15px"><span class="eyebrow">ACCOUNT LOOKUP</span><h3 style="font-size:14px">Account state</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#a9c1d8;font:10px/1.7 DM Mono,monospace"></pre></div>';
-      $("accountResult").querySelector("pre").textContent = JSON.stringify(result.data,null,2);
-      openView("accounts");
-    }
-  } catch (error) {
-    $("searchResult").innerHTML = errorBox(error);
-  }
-}
-document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
-document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => openView(button.dataset.open)));
-$("searchForm").addEventListener("submit", performSearch);
-$("networkSelect").addEventListener("change", event => {
-  network = event.target.value;
-  $("statNetwork").textContent = network.toUpperCase();
-  $("searchResult").classList.add("hidden");
-  loadNetwork(); loadBlocks(); loadTransactions();
-  const active = document.querySelector(".nav-item.active")?.dataset.view;
-  if (active && active !== "overview") openView(active);
-});
-$("refreshBlocks").addEventListener("click", () => loadBlocks("blocksTable"));
-$("refreshTransactions").addEventListener("click", () => loadTransactions("transactionsTable"));
-$("refreshTokens").addEventListener("click", () => loadList("/api/tokens?limit=20","tokensTable",tokenRows));
-$("refreshNfts").addEventListener("click", () => loadList("/api/nfts?limit=20","nftsTable",nftRows));
-$("refreshValidators").addEventListener("click", () => loadList("/api/validators","validatorsTable",validatorRows));
-$("refreshApi").addEventListener("click", checkApi);
-$("menuButton").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-loadNetwork();
-loadBlocks();
-loadTransactions();
-setInterval(loadNetwork, 30000);
+async function lookup(path,target){const el=$(target),value=path.split("/").pop();if(!value||value==="")return;el.innerHTML='<div class="loading">Querying TON network</div>';try{let d=await api(path);el.innerHTML='<div class="result-box"><pre></pre></div>';el.querySelector("pre").textContent=JSON.stringify(d,null,2)}catch(e){el.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+async function search(q){if(!q)return;const box=$("searchResult");box.classList.remove("hidden");box.innerHTML='<div class="loading">Searching TON network…</div>';try{let d=await api("/api/search?q="+encodeURIComponent(q));box.innerHTML='<div class="eyebrow">'+esc(d.type.toUpperCase())+' RESULT</div><div class="result-box"><pre></pre></div>';box.querySelector("pre").textContent=JSON.stringify(d.data,null,2);if(d.type==="account")openPage("accounts")}catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+function openPage(page){if(!page)return;currentPage=page;document.querySelectorAll(".nav-link").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("crumb").textContent=page.replace(/-/g," ").toUpperCase();$("sidebar").classList.remove("open");if(page==="overview")overview();else if(["blocks","transactions","jettons","nfts","validators"].includes(page))listPage(page);else toolsPage(page)}
+function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("tons-theme",document.body.classList.contains("light")?"light":"dark")}
+document.querySelectorAll("[data-page]").forEach(x=>x.addEventListener("click",e=>{e.preventDefault();openPage(x.dataset.page)}));
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();search($("searchInput").value.trim())});
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Escape")$("searchResult").classList.add("hidden")});
+document.addEventListener("click",e=>{const p=e.target.closest("[data-page]");if(p&&p.tagName!=="A")openPage(p.dataset.page);const s=e.target.closest("[data-search]");if(s)search(s.dataset.search)});
+$("networkSelect").addEventListener("change",e=>{network=e.target.value;openPage(currentPage)});
+$("menuButton").onclick=()=>$("sidebar").classList.toggle("open");
+$("themeButton").onclick=toggleTheme;
+if(localStorage.getItem("tons-theme")==="light")document.body.classList.add("light");
+openPage("overview");
