@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-APP_VERSION = "0.1.2"
+APP_VERSION = "0.1.4"
 MAINNET_API = "https://toncenter.com/api/v3"
 TESTNET_API = "https://testnet.toncenter.com/api/v3"
 TIMEOUT = float(os.getenv("TON_API_TIMEOUT", "12"))
@@ -42,7 +42,7 @@ async def ton_get(path: str, params: dict[str, Any] | None = None, network: str 
     if cached and now - cached[0] < CACHE_SECONDS:
         return cached[1]
 
-    headers = {"Accept": "application/json", "User-Agent": "TONSCOPE/0.1.2"}
+    headers = {"Accept": "application/json", "User-Agent": "TONSCOPE/0.1.4"}
     if API_KEY:
         headers["X-API-Key"] = API_KEY
 
@@ -122,7 +122,7 @@ async def network_status(network: str = "mainnet"):
 
 @app.get("/api/blocks")
 async def latest_blocks(limit: int = Query(12, ge=1, le=50), network: str = "mainnet"):
-    return await ton_get("/blocks", {"workchain": -1, "limit": limit, "offset": 0, "sort": "desc"}, network)
+    return await ton_get("/blocks", {"limit": limit, "offset": 0, "sort": "desc"}, network)
 
 
 @app.get("/api/transactions")
