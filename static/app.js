@@ -42,6 +42,9 @@ function table(headers, rows) {
   return '<table class="data-table"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join("") +
     '</tr></thead><tbody>' + rows.join("") + '</tbody></table>';
 }
+function escapeHtml(value) {
+  return String(value ?? "—").replace(/[&<>"\']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]));
+}
 function cell(value, mono = false) {
   return '<td class="' + (mono ? "mono" : "") + '">' + String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + '</td>';
 }
@@ -108,9 +111,9 @@ async function loadTransactions(target = "overviewTransactions") {
     const items = rowsFrom(data, ["transactions"]);
     if (target === "overviewTransactions") {
       $(target).innerHTML = items.length ? items.slice(0,8).map(t =>
-        '<div class="activity-item"><div class="activity-main"><div class="activity-hash">' + short(t.hash,14,8) +
-        '</div><div class="activity-sub">Account ' + short(t.account,9,6) + '</div></div><div class="activity-value">' +
-        number(t.total_fees) + '<div class="activity-sub">' + dateFromUnix(t.now) + '</div></div></div>').join("") :
+        '<div class="activity-item"><div class="activity-main"><div class="activity-hash">' + escapeHtml(short(t.hash,14,8)) +
+        '</div><div class="activity-sub">Account ' + escapeHtml(short(t.account,9,6)) + '</div></div><div class="activity-value">' +
+        escapeHtml(number(t.total_fees)) + '<div class="activity-sub">' + escapeHtml(dateFromUnix(t.now)) + '</div></div></div>').join("") :
         '<div class="loading">No recent transactions returned.</div>';
     } else $(target).innerHTML = transactionRows(data);
   } catch (error) { $(target).innerHTML = errorBox(error); }
@@ -148,7 +151,7 @@ function showSearchResult(title, data) {
   const box = $("searchResult");
   box.classList.remove("hidden");
   const pretty = JSON.stringify(data, null, 2);
-  box.innerHTML = '<div class="result-title">' + title + '</div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#a9c1d8;font:10px/1.7 DM Mono,monospace;margin:0"></pre>';
+  box.innerHTML = '<div class="result-title">' + escapeHtml(title) + '</div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#a9c1d8;font:10px/1.7 DM Mono,monospace;margin:0"></pre>';
   box.querySelector("pre").textContent = pretty;
 }
 async function performSearch(event) {
@@ -167,7 +170,7 @@ async function performSearch(event) {
       openView("accounts");
     }
   } catch (error) {
-    $("searchResult").innerHTML = '<div class="error-text">' + error.message + '</div>';
+    $("searchResult").innerHTML = errorBox(error);
   }
 }
 document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
