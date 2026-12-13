@@ -195,3 +195,34 @@ async def provider_status(network: str = "mainnet"):
     return {"status": "online", "network": network, "latency_ms": round((time.monotonic() - started) * 1000),
             "provider": "TON Center API v3", "api_key_configured": bool(API_KEY),
             "access_mode": "authenticated" if API_KEY else "public_rate_limited"}
+
+
+# Extended explorer endpoints — read-only TON Center API v3.
+@app.get("/api/dns/{domain}")
+async def dns_lookup(domain: str, network: str = "mainnet"):
+    clean = domain.strip().lower().rstrip(".")
+    if len(clean) > 255 or not clean:
+        raise HTTPException(status_code=400, detail="Enter a valid TON DNS domain.")
+    return await ton_get("/dns/records", {"domain": clean, "limit": 20, "offset": 0}, network)
+
+
+@app.get("/api/trace/{tx_hash}")
+async def trace_details(tx_hash: str, network: str = "mainnet"):
+    if len(tx_hash) > 128:
+        raise HTTPException(status_code=400, detail="Transaction hash is too long.")
+    return await ton_get("/traces", {"trace_id": tx_hash, "limit": 20, "offset": 0}, network)
+
+
+@app.get("/api/jetton-transfers")
+async def jetton_transfers(limit: int = Query(20, ge=1, le=100), network: str = "mainnet"):
+    return await ton_get("/jetton/transfers", {"limit": limit, "offset": 0, "sort": "desc"}, network)
+
+
+@app.get("/api/nft-items")
+async def nft_items(limit: int = Query(20, ge=1, le=100), network: str = "mainnet"):
+    return await ton_get("/nft/items", {"limit": limit, "offset": 0}, network)
+
+
+@app.get("/api/top-accounts")
+async def top_accounts(limit: int = Query(20, ge=1, le=100), network: str = "mainnet"):
+    return await ton_get("/topAccountsByBalance", {"limit": limit, "offset": 0}, network)
