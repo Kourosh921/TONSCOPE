@@ -2,48 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b13"><meta name="description" content="TONSCOPE — independent TON blockchain explorer, network analytics and ecosystem intelligence.">
-<title>TONSCOPE — TON Blockchain Explorer</title>
+<meta name="theme-color" content="#101820">
+<meta name="description" content="TONSCOPE — an independent TON blockchain explorer for blocks, transactions, accounts, tokens, NFTs and network statistics.">
+<title>TONSCOPE — TON Explorer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/styles.css?v=1.0.0">
+<link rel="stylesheet" href="/static/styles.css?v=2.0.0">
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="#" data-page="overview"><span class="brand-icon">T</span><span><b>TON<span>SCOPE</span></b><small>BLOCKCHAIN INTELLIGENCE</small></span></a>
-<div class="network-box"><label>NETWORK</label><select id="networkSelect"><option value="mainnet">TON Mainnet</option><option value="testnet">TON Testnet</option></select></div>
-<nav id="navigation">
-<div class="nav-caption">OVERVIEW</div>
-<button class="nav-link active" data-page="overview"><i>◈</i>Dashboard</button>
-<button class="nav-link" data-page="stats"><i>▥</i>Network analytics</button>
-<div class="nav-caption">EXPLORER</div>
-<button class="nav-link" data-page="blocks"><i>▦</i>Blocks</button>
-<button class="nav-link" data-page="transactions"><i>⇄</i>Transactions</button>
-<button class="nav-link" data-page="accounts"><i>◉</i>Accounts</button>
-<button class="nav-link" data-page="traces"><i>⌘</i>Traces & messages</button>
-<div class="nav-caption">ECOSYSTEM</div>
-<button class="nav-link" data-page="jettons"><i>◇</i>Jettons</button>
-<button class="nav-link" data-page="nfts"><i>▧</i>NFT collections</button>
-<button class="nav-link" data-page="domains"><i>⌂</i>TON DNS</button>
-<button class="nav-link" data-page="validators"><i>⬡</i>Validators & staking</button>
-<div class="nav-caption">NETWORK TOOLS</div>
-<button class="nav-link" data-page="config"><i>⚙</i>Blockchain config</button>
-<button class="nav-link" data-page="api"><i>⌁</i>API & developers</button>
-<button class="nav-link" data-page="settings"><i>☷</i>Settings</button>
-</nav>
-<div class="side-bottom"><span class="live-dot"></span> READ-ONLY EXPLORER <small>TONSCOPE · v1.0.0</small></div>
-</aside>
-<main class="main">
-<header class="topbar"><button class="mobile-menu" id="menuButton">☰</button><div class="breadcrumbs">TON NETWORK <span>/</span> <b id="crumb">DASHBOARD</b></div><div class="top-right"><span class="network-live"><i class="live-dot"></i><b id="liveLabel">CONNECTING</b></span><button class="round-btn" id="themeButton" title="Toggle theme">◐</button></div></header>
-<div class="content">
-<section class="welcome"><div><div class="kicker"><span></span> THE OPEN NETWORK · LIVE BLOCKCHAIN DATA</div><h1>Explore beyond<br><em>the block.</em></h1><p>Real-time blockchain intelligence for TON. Search addresses, trace transactions and explore the entire ecosystem.</p></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="hero-glyph">TON</div></div></section>
-<form class="search" id="searchForm"><span class="search-icon">⌕</span><input id="searchInput" placeholder="Search address, .ton domain, transaction hash or block…" autocomplete="off"><kbd>ENTER ↵</kbd><button>SEARCH <b>→</b></button></form>
-<div id="searchResult" class="search-result hidden"></div>
-<div id="pageContent"></div>
+<header class="site-header">
+  <a class="brand" href="/" data-page="home" aria-label="TONSCOPE home"><span class="brand-mark">T</span><span class="brand-copy"><b>TON<span>SCOPE</span></b><small>TON BLOCKCHAIN EXPLORER</small></span></a>
+  <form class="global-search" id="searchForm"><span class="search-mark">⌕</span><input id="searchInput" autocomplete="off" placeholder="Address, .ton domain, transaction or block"><kbd>↵</kbd><button aria-label="Search">Search</button></form>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <button class="nav-tab active" data-page="home">Home</button>
+    <button class="nav-tab" data-page="blocks">Blocks</button>
+    <button class="nav-tab" data-page="tokens">Tokens</button>
+    <button class="nav-tab" data-page="stats">Stats</button>
+    <button class="nav-tab" data-page="saved">Saved</button>
+    <div class="more-wrap"><button class="nav-tab" id="moreButton">More⌄</button><div class="more-menu" id="moreMenu">
+      <button data-page="nfts">NFT collections</button><button data-page="domains">TON domains</button><button data-page="validators">Validators</button><button data-page="config">Blockchain config</button><button data-page="tools">Tools</button><button data-page="api">API status</button><button data-page="settings">Settings</button>
+    </div></div>
+  </nav>
+  <div class="header-actions"><label class="network-picker"><span>NETWORK</span><select id="networkSelect"><option value="mainnet">Mainnet</option><option value="testnet">Testnet</option></select></label><button class="icon-btn" id="themeButton" aria-label="Change theme" title="Toggle theme">◐</button><button class="icon-btn mobile-menu" id="mobileMenuButton" aria-label="Open menu">☰</button></div>
+</header>
+<div id="mobileDrawer" class="mobile-drawer">
+  <button data-page="home">Home</button><button data-page="blocks">Blocks</button><button data-page="tokens">Tokens</button><button data-page="stats">Stats</button><button data-page="saved">Saved addresses</button><button data-page="nfts">NFTs</button><button data-page="domains">TON domains</button><button data-page="validators">Validators</button><button data-page="config">Blockchain config</button><button data-page="tools">Tools</button><button data-page="api">API status</button><button data-page="settings">Settings</button>
 </div>
-<footer><span>TONSCOPE <b>BLOCKCHAIN INTELLIGENCE</b></span><span>Independent read-only explorer · Data may be delayed</span><span><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">TON DOCS ↗</a></span></footer>
-</main></div>
-<div id="toast" class="toast"></div>
-<script src="/static/app.js?v=1.0.0"></script>
+<main id="app" class="app-main"><div class="boot-loading">Loading TONSCOPE…</div></main>
+<footer class="site-footer"><div class="footer-brand"><b>TON<span>SCOPE</span></b><small>Independent TON blockchain explorer</small></div><div class="footer-links"><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">TON docs</a><a href="/api/health" target="_blank">API</a><a href="https://github.com/Kourosh921/TONSCOPE" target="_blank" rel="noreferrer">GitHub</a></div><span class="footer-note">Read-only · Verify important data independently</span></footer>
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+<button class="active" data-page="home"><i>⌂</i><span>Home</span></button><button data-page="blocks"><i>▦</i><span>Blocks</span></button><button data-page="stats"><i>▥</i><span>Stats</span></button><button data-page="saved"><i>☆</i><span>Saved</span></button><button id="mobileMoreButton"><i>•••</i><span>More</span></button>
+</nav>
+<div id="toast" class="toast" role="status"></div>
+<script src="/static/app.js?v=2.0.0"></script>
 </body></html>
