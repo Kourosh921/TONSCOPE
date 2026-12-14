@@ -411,7 +411,7 @@ async def search_record(q: str = Query(..., min_length=1, max_length=128), netwo
         return {"type": "block", "query": value}
     if value.lower().endswith(".ton"):
         return {"type": "domain", "query": value.lower()}
-    if value.startswith(("EQ", "UQ", "Ef", "Uf")) or re.fullmatch(r"-?\\d+:[0-9a-fA-F]{64}", value):
+    if value.startswith(("EQ", "UQ", "Ef", "Uf")) or re.fullmatch(r"-?\d+:[0-9a-fA-F]{64}", value):
         return {"type": "account", "query": value}
     if re.fullmatch(r"[0-9a-fA-F]{64}", value) or re.fullmatch(r"[A-Za-z0-9_+/=-]{43,48}", value):
         return {"type": "transaction", "query": value}
