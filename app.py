@@ -399,3 +399,20 @@ async def provider_status(network: str = "mainnet"):
         "api_key_configured": bool(API_KEY),
         "access_mode": "authenticated" if API_KEY else "public_rate_limited",
     }
+
+
+@app.get("/api/search")
+async def search_record(q: str = Query(..., min_length=1, max_length=128), network: str = "mainnet"):
+    """Classify a public TON explorer query for the frontend router."""
+    value = q.strip()
+    if not value:
+        raise HTTPException(status_code=400, detail="Enter an address, transaction, block or .ton domain.")
+    if value.isdigit():
+        return {"type": "block", "query": value}
+    if value.lower().endswith(".ton"):
+        return {"type": "domain", "query": value.lower()}
+    if value.startswith(("EQ", "UQ", "Ef", "Uf")) or re.fullmatch(r"-?\d+:[0-9a-fA-F]{64}", value):
+        return {"type": "account", "query": value}
+    if re.fullmatch(r"[0-9a-fA-F]{64}", value) or re.fullmatch(r"[A-Za-z0-9_+/=-]{43,48}", value):
+        return {"type": "transaction", "query": value}
+    return {"type": "account", "query": value}
