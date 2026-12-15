@@ -155,3 +155,67 @@ button{transition:background .18s ease,border-color .18s ease,color .18s ease,tr
  .app-main{padding-top:15px}
  .gram-hero{padding-top:12px}
 }
+
+
+/* Classic centered TON explorer layout */
+:root{--bg:#101010;--bg-soft:#151515;--surface:#202020;--surface-2:#282828;--line:#303030;--text:#f5f5f5;--muted:#a0a0a0;--dim:#777;--accent:#8a78ff;--accent-soft:#29243d;--green:#39c979;--red:#e66b75;--radius:15px}
+html,body{background:#101010!important;color:#f4f4f4}
+.site-header{height:58px;min-height:58px;padding:0 max(20px,calc((100% - 850px)/2));background:#1b1b1b;border-bottom:1px solid #292929;display:flex;gap:25px;box-shadow:none}
+.site-header .brand{gap:9px;flex-shrink:0}
+.site-header .brand-mark{width:27px;height:27px;border-radius:8px;background:linear-gradient(145deg,#54b9ff,#1876d0);border:0;color:white;font-size:10px}
+.site-header .brand-copy b{font-size:13px;letter-spacing:-.3px;color:#f3f3f3}
+.site-header .brand-copy b span{color:#f3f3f3}
+.site-header .brand-copy small{display:none}
+.site-header .global-search{display:none!important}
+.site-header .desktop-nav{margin-left:auto;gap:4px}
+.site-header .nav-tab{font-size:11px;padding:9px 10px;color:#aaa;border-radius:8px}
+.site-header .nav-tab.active,.site-header .nav-tab:hover{background:#2a2a2a;color:#fff;border:0}
+.site-header .header-actions{gap:9px}
+.site-header .network-picker{background:#252525;border:1px solid #353535;border-radius:9px;padding:5px 9px}
+.site-header .network-picker span{display:none}
+.site-header .network-picker select{font-size:10px;color:#eee}
+.site-header .icon-btn{width:29px;height:29px;background:#252525;border-color:#383838;color:#ddd}
+.app-main{width:min(850px,100%);padding:25px 0 60px}
+.classic-hero{text-align:center;padding:0 0 25px}
+.classic-wordmark{font-size:35px;line-height:1.1;font-weight:850;letter-spacing:-1.8px;color:#f7f7f7;margin:4px 0 7px}
+.classic-tagline{font-size:11px;color:#aaa;margin:0 0 17px}
+.classic-search{width:min(495px,calc(100% - 26px));height:40px;margin:0 auto 14px;background:#252525;border:1px solid #2d2d2d;border-radius:24px;display:flex;align-items:center;padding:0 13px;gap:10px}
+.classic-search>span{font-size:19px;color:#aaa;line-height:1}
+.classic-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:12px}
+.classic-search input::placeholder{color:#aaa}
+.classic-search button{border:0;background:transparent;color:#aaa;font-size:19px;cursor:pointer}
+.classic-market{min-height:34px;display:flex;justify-content:center;align-items:center}
+.market-pill{min-height:32px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:6px 14px;background:#242424;border:1px solid #2e2e2e;border-radius:30px;color:#c5c5c5;font-size:10px;white-space:nowrap}
+.market-pill b{font-size:11px;color:#f3f3f3}
+.market-pill small{font-size:9px;color:#aaa}
+.market-pill i{height:17px;width:1px;background:#414141}
+.market-pill .market-gem{color:#68b9ff;font-size:14px}
+.market-pill .positive{color:#42d48a}.market-pill .negative{color:#ed747c}
+.market-unavailable{color:#aaa}
+.classic-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.classic-stats .metric{min-width:0;min-height:95px;padding:14px 13px;background:#222;border:1px solid #292929;border-radius:15px;box-shadow:none}
+.classic-stats .metric label{font-size:9px;color:#aaa;letter-spacing:.1px}
+.classic-stats .metric strong{display:block;margin:9px 0 3px;font-size:18px;line-height:1.2;color:#f4f4f4;overflow-wrap:anywhere}
+.classic-stats .metric small{font-size:9px;color:#aaa}
+.classic-transactions{background:#222;border:1px solid #2d2d2d;border-radius:15px;padding:13px 14px;margin:0 auto;box-shadow:none}
+.classic-transactions .panel-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid #303030;margin-bottom:0}
+.classic-transactions .panel-head h3{font-size:12px;color:#f5f5f5}
+.classic-transactions .panel-head .eyebrow{display:none}
+.classic-transactions .link-btn{font-size:10px;color:#9a8bff}
+.classic-activity-list .classic-tx-row{min-height:56px;display:flex;align-items:center;gap:11px;padding:8px 1px;border-bottom:1px solid #303030}
+.classic-activity-list .classic-tx-row:last-child{border-bottom:0}
+.tx-direction{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:#153b2a;color:#4bd58b;font-size:15px}
+.classic-tx-main{flex:1;min-width:0}
+.classic-tx-main>div{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}
+.classic-tx-main b{font-size:10px;font-weight:500;color:#a99aff}
+.classic-tx-main .tx-arrow{color:#888;font-size:10px}
+.classic-tx-main small{display:block;margin-top:4px;font-size:9px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.classic-tx-amount{font-size:10px;font-weight:600;color:#49ce83;white-space:nowrap}
+.site-footer{width:min(850px,calc(100% - 32px));margin:28px auto 0;border-color:#2a2a2a;color:#888}
+.site-footer .footer-brand b{color:#ddd}
+.site-footer .footer-brand small,.site-footer .footer-note{color:#888}
+.site-footer .footer-links a{color:#aaa}
+.boot-loading{color:#aaa}
+@media(max-width:900px){.site-header{padding:0 18px}.app-main{padding-left:18px;padding-right:18px}}
+@media(max-width:650px){.site-header{gap:10px;padding:0 11px}.site-header .desktop-nav{gap:0}.site-header .nav-tab{padding:8px 6px;font-size:9px}.site-header .brand-copy b{font-size:11px}.site-header .header-actions .network-picker{display:none}.app-main{padding:22px 12px 45px}.classic-wordmark{font-size:31px}.classic-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.classic-stats .metric{min-height:88px;padding:12px}.classic-stats .metric strong{font-size:17px}.market-pill{gap:7px;padding:6px 9px;font-size:9px}.market-pill b{font-size:10px}.classic-transactions{padding:11px}.classic-tx-main b{font-size:9px}.classic-tx-amount{font-size:9px}}
+@media(max-width:420px){.site-header .brand-copy{display:none}.site-header .desktop-nav{margin-left:auto}.site-header .nav-tab{font-size:8px;padding:7px 5px}.site-header .icon-btn{display:none}.classic-market{overflow:hidden}.market-pill{gap:6px}.market-pill span:last-child{font-size:8px}}
