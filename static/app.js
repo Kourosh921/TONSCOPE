@@ -86,28 +86,37 @@ function svgLine(values){const vals=values.map(Number).filter(Number.isFinite);i
 function rememberSearch(q,type){if(!q)return;let a=readStore("recent",[]).filter(x=>x.query!==q);a.unshift({query:q,type,at:Date.now()});writeStore("recent",a.slice(0,15))}
 function isSaved(address){return readStore("saved",[]).some(x=>x.address===address)}
 function saveAddress(address,label=""){if(!address)return;let items=readStore("saved",[]);if(items.some(x=>x.address===address)){writeStore("saved",items.filter(x=>x.address!==address));toast("Removed from saved addresses.");}else{items.unshift({address,label,added:Date.now()});writeStore("saved",items.slice(0,100));toast("Address saved in this browser.");}if(currentPage==="saved")savedPage();if(currentPage==="account")openAccount(address,false)}
+function miniSparkline(values){
+ const vals=(Array.isArray(values)?values:[]).map(Number).filter(Number.isFinite);
+ if(vals.length<2)return "";
+ const lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||1;
+ const points=vals.map((v,i)=>[i/(vals.length-1)*90,20-(v-lo)/range*16]);
+ const d=points.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+ return '<svg class="market-sparkline" viewBox="0 0 90 22" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function blockActivityRows(data){
+ return rows(data,"blocks").slice(0,8).map(b=>'<article class="classic-block-row"><span class="block-icon">▦</span><div class="classic-block-main"><b class="clickable" data-open-block="'+esc(b.seqno)+'">#'+esc(number(b.seqno))+'</b><small>Workchain '+esc(b.workchain??"—")+' · '+esc(date(b.gen_utime??b.utime))+'</small></div><strong>'+esc(number(b.tx_count??b.transactions_count??b.transactions))+' <small>TX</small></strong></article>').join("")||'<div class="empty">No recent blocks returned.</div>';
+}
 async function homePage(){
  currentPage="home";
  const appEl=$("app");
- appEl.innerHTML='<section class="classic-hero"><div class="classic-wordmark">TON</div><p class="classic-tagline">The TON blockchain explorer</p><form class="classic-search" id="homeSearchForm"><span>⌕</span><input id="homeSearchInput" autocomplete="off" placeholder="Address, alice.ton, transaction or block" aria-label="Search TON blockchain"><button type="submit" aria-label="Search">⌕</button></form><div class="classic-market" id="marketStrip">'+loading("Loading market data")+'</div></section><section class="classic-stats" id="homeMetrics">'+loading("Loading network statistics")+'</section><section class="classic-transactions panel" id="homeTransactions">'+panelHead("","Latest transactions",'<button class="link-btn" data-page="blocks">Blocks ›</button>')+'<div class="classic-activity-list">'+loading("Loading recent transactions")+'</div></section>';
+ appEl.innerHTML='<section class="classic-hero"><div class="classic-wordmark">TON</div><p class="classic-tagline">The Open Network · Blockchain Explorer</p><form class="classic-search" id="homeSearchForm"><span>⌕</span><input id="homeSearchInput" autocomplete="off" placeholder="Address, alice.ton, transaction or block" aria-label="Search TON blockchain"><button type="submit" aria-label="Search">⌕</button></form><div class="classic-network-status"><i></i> MAINNET <span>·</span> LIVE BLOCKCHAIN DATA</div><div class="classic-market" id="marketStrip">'+loading("Loading market data")+'</div></section><section class="classic-stats" id="homeMetrics">'+loading("Loading network statistics")+'</section><section class="classic-columns"><div class="classic-transactions panel" id="homeTransactions">'+panelHead("BLOCKCHAIN","Latest transactions",'<button class="link-btn" data-page="transactions">View all ›</button>')+'<div class="classic-activity-list">'+loading("Loading recent transactions")+'</div></div><div class="classic-transactions classic-blocks panel" id="homeBlocks">'+panelHead("BLOCKCHAIN","Latest blocks",'<button class="link-btn" data-page="blocks">View all ›</button>')+'<div class="classic-block-list">'+loading("Loading recent blocks")+'</div></div></section>';
  const searchForm=$("homeSearchForm");
  if(searchForm)searchForm.addEventListener("submit",e=>{e.preventDefault();resolveSearch($("homeSearchInput").value)});
- const tasks=[api("/api/market"),api("/api/network"),api("/api/blocks?limit=8&workchain=-1"),api("/api/transactions?limit=12")];
- const results=await Promise.allSettled(tasks);
+ const results=await Promise.allSettled([api("/api/market"),api("/api/network"),api("/api/blocks?limit=8&workchain=-1"),api("/api/transactions?limit=12")]);
  const [market,net,blocks,tx]=results.map(x=>x.status==="fulfilled"?x.value:null);
  if(market){
   const change=coinPriceChange(market.price_change_percentage_24h);
-  $("marketStrip").innerHTML='<div class="market-pill"><span class="market-gem">◆</span><b>'+esc(money(market.current_price))+'</b><small>TON</small><i></i><b class="'+change.cls+'">'+esc(change.label)+'</b><i></i><span>Market cap <b>'+esc(money(market.market_cap))+'</b></span></div>';
- }else{
-  $("marketStrip").innerHTML='<div class="market-pill market-unavailable"><span>TON market data unavailable</span></div>';
- }
- if(net){
-  $("homeMetrics").innerHTML=metric("MASTERCHAIN BLOCK",number(net.latest_block),"Latest masterchain block","classic-metric")+metric("TRANSACTIONS IN LAST BLOCK",number(net.latest_block_transactions),"Masterchain block","classic-metric")+metric("LAST BLOCK TIME",date(net.latest_block_time),"Block generation time","classic-metric")+metric("NETWORK",network.toUpperCase(),"TON blockchain","classic-metric");
- }else{
-  $("homeMetrics").innerHTML=metric("MASTERCHAIN BLOCK","—","Not available","classic-metric")+metric("TRANSACTIONS IN LAST BLOCK","—","Not available","classic-metric")+metric("LAST BLOCK TIME","—","Not available","classic-metric")+metric("NETWORK",network.toUpperCase(),"Provider unavailable","classic-metric");
- }
- const list=$("homeTransactions").querySelector(".classic-activity-list");
- if(list)list.innerHTML=tx?activityRows(tx):errorBox(results[3].reason);
+  const spark=miniSparkline(market.sparkline_in_7d?.price);
+  $("marketStrip").innerHTML='<div class="market-pill"><div class="market-value"><span class="market-gem">◆</span><b>'+esc(money(market.current_price))+'</b><small>TON</small></div>'+spark+'<div class="market-change '+change.cls+'">'+esc(change.label)+'</div><div class="market-divider"></div><div class="market-secondary"><small>Market cap</small><b>'+esc(money(market.market_cap))+'</b></div><div class="market-divider"></div><div class="market-secondary"><small>24h volume</small><b>'+esc(money(market.total_volume))+'</b></div></div>';
+ }else $("marketStrip").innerHTML='<div class="market-pill market-unavailable">Market data temporarily unavailable</div>';
+ $("homeMetrics").innerHTML=net
+  ?metric("MASTERCHAIN BLOCK",number(net.latest_block),"Latest indexed block","classic-metric")+metric("TRANSACTIONS IN LAST BLOCK",number(net.latest_block_transactions),"Masterchain block","classic-metric")+metric("LAST BLOCK TIME",date(net.latest_block_time),"Block generation time","classic-metric")+metric("NETWORK",network.toUpperCase(),"TON blockchain","classic-metric")
+  :metric("MASTERCHAIN BLOCK","—","Provider unavailable","classic-metric")+metric("TRANSACTIONS IN LAST BLOCK","—","Provider unavailable","classic-metric")+metric("LAST BLOCK TIME","—","Provider unavailable","classic-metric")+metric("NETWORK",network.toUpperCase(),"TON blockchain","classic-metric");
+ const txList=$("homeTransactions").querySelector(".classic-activity-list");
+ if(txList)txList.innerHTML=tx?activityRows(tx):errorBox(results[3].reason);
+ const blockList=$("homeBlocks").querySelector(".classic-block-list");
+ if(blockList)blockList.innerHTML=blocks?blockActivityRows(blocks):errorBox(results[2].reason);
 }
 function tokenTable(data,compact=false){const items=rows(data,"jetton_masters");return table(compact?["TOKEN","MASTER ADDRESS","SUPPLY"]:["TOKEN","SYMBOL","MASTER ADDRESS","SUPPLY","DECIMALS"],items,t=>'<tr><td><b>'+esc(t.name||t.jetton_name||"Unnamed Jetton")+'</b></td>'+(compact?"":'<td>'+esc(t.symbol??"—")+'</td>')+'<td class="mono clickable" data-open-account="'+esc(t.address||"")+'">'+esc(short(t.address,15,7))+'</td><td>'+esc(tokenAmount(t.total_supply,t.decimals))+'</td>'+(compact?"":'<td>'+esc(t.decimals??"—")+'</td>')+'</tr>')}
 async function blocksPage(){
