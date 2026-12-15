@@ -123,3 +123,35 @@ button{transition:background .18s ease,border-color .18s ease,color .18s ease,tr
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Clean TON explorer layout */
+.site-header{gap:20px;min-height:68px}
+.brand-mark{width:39px;height:39px;font-size:12px;letter-spacing:-.7px}
+.brand-copy b{font-size:15px;letter-spacing:.7px}
+.global-search{max-width:510px}
+.desktop-nav{margin-left:auto}
+.header-actions{margin-left:8px}
+.gram-hero{padding:24px 2px 22px}
+.gram-hero h1{font-weight:800}
+.gram-market{margin-bottom:20px}
+.gram-columns{grid-template-columns:1fr 1fr}
+.gram-token-panel{margin-bottom:16px}
+.site-footer{margin-top:24px}
+@media(max-width:850px){
+ .site-header{gap:10px}
+ .desktop-nav{display:none}
+ .header-actions{margin-left:0}
+ .mobile-menu{display:block}
+ .gram-columns{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .site-header{padding:0 10px;gap:7px}
+ .brand-copy small{display:none}
+ .brand-mark{width:32px;height:32px}
+ .brand-copy b{font-size:12px}
+ .global-search{min-width:0}
+ .network-picker{display:none}
+ .app-main{padding-top:15px}
+ .gram-hero{padding-top:12px}
+}
