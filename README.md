@@ -1,12 +1,12 @@
-# TONSCOPE
+# TON Explorer
 
 **Independent TON blockchain explorer and network dashboard**
 
-TONSCOPE is a read-only explorer built with FastAPI and a responsive HTML/CSS/JavaScript interface. It uses TON Center API v3 for indexed blockchain records and CoinGecko for Toncoin market data.
+TON Explorer is a read-only explorer built with FastAPI and a responsive HTML/CSS/JavaScript interface. It uses TON Center API v3 for indexed blockchain records and CoinGecko for Toncoin market data.
 
 ## Included in this build
 
-- Explorer home with live network status, recent blocks, transactions, Jettons and TON market summary
+- Explorer home with live network status, recent blocks, transactions, tokens and TON market summary
 - Global search for TON account addresses, transaction hashes, masterchain block sequence numbers and .ton names
 - Mainnet and Testnet switching
 - Block browser with Masterchain, Basechain and all-workchain filters
@@ -90,9 +90,9 @@ Append `?network=testnet` to supported TON data requests to query Testnet.
 
 ## Safety and scope
 
-TONSCOPE is an independent, read-only interface. It does not connect to wallets, request seed phrases or private keys, sign transactions, or submit on-chain operations. Market and blockchain data may be delayed or incomplete; independently verify important information.
+TON Explorer is an independent, read-only interface. It does not connect to wallets, request seed phrases or private keys, sign transactions, or submit on-chain operations. Market and blockchain data may be delayed or incomplete; independently verify important information.
 
-This project uses its own branding and implementation. It is not affiliated with or endorsed by GRAM Explorer.
+This is an independent TON blockchain explorer. It is not the gram.org service and is not affiliated with its operators.
 
 ## License
 
