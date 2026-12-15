@@ -10,3 +10,34 @@ body{background:var(--bg);font-size:13px}.site-header{min-height:66px;background
 body.light .gram-market .market-item,body.light .gram-panel,body.light .gram-metrics .metric{background:#fff}body.light .network-live{background:#e8f8ef;color:#187a4e}
 @media(max-width:900px){.gram-columns{grid-template-columns:1fr}.gram-explore-links{grid-template-columns:repeat(2,minmax(0,1fr))}.app-main{padding:20px 18px 80px}}
 @media(max-width:600px){.app-main{padding:16px 12px 80px}.gram-hero{align-items:flex-start;padding:12px 2px 17px}.gram-hero h1{font-size:30px}.gram-hero-meta{display:none}.gram-market{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gram-market .market-item{padding:12px}.gram-market .market-item strong{font-size:17px}.gram-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gram-metrics .metric{padding:12px}.gram-metrics .metric strong{font-size:17px}.gram-explore-links{gap:7px}.gram-explore-links button{padding:11px;grid-template-columns:29px 1fr;column-gap:8px}.gram-explore-links button span{width:29px;height:29px}.gram-panel{padding:12px}}
+
+/* Consistent GRAM-inspired data explorer detail pages */
+.page-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.explorer-list-panel,.explorer-detail-panel{background:linear-gradient(145deg,#121d2b,#101a27);border-color:#25374b;margin-top:8px}
+.record-address-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 0 12px;background:#101b28;border:1px solid #25384d;border-radius:9px}
+.record-address-line code{font:10px 'DM Mono',monospace;color:#84d5f4;overflow-wrap:anywhere}
+.record-tabs{margin-top:7px}
+.record-view{display:flex;flex-direction:column;gap:13px}
+.record-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.record-stat{min-width:0;padding:14px;border:1px solid #263a50;border-radius:10px;background:#142236}
+.record-stat span{display:block;color:#8198ae;font:8px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.7px}
+.record-stat b{display:block;margin-top:9px;color:#e8f4fc;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.record-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#24374a;border:1px solid #24374a;border-radius:9px;overflow:hidden}
+.detail-field{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 14px;background:#111c29;min-width:0}
+.detail-field span{font-size:9px;color:#8da1b5}
+.detail-field b{font:9px 'DM Mono',monospace;color:#d4e5f1;text-align:right;overflow-wrap:anywhere}
+.raw-data{border:1px solid #25374b;border-radius:9px;overflow:hidden}
+.raw-data summary{padding:12px 14px;color:#95aac0;font:8px 'DM Mono',monospace;letter-spacing:.7px;cursor:pointer;background:#111c29}
+.raw-data .json-box{margin:0;border:0;border-radius:0;max-height:420px}
+.list-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 2px;color:var(--muted);font:9px 'DM Mono',monospace}
+.token-search-row{max-width:560px;margin:14px 0}
+.domain-lookup-panel,.domain-auctions-panel{margin-bottom:13px}
+.domain-auctions-panel{margin-top:13px}
+.gram-panel .data-table tbody tr:hover,.explorer-list-panel .data-table tbody tr:hover{background:#172a3d}
+body.light .explorer-list-panel,body.light .explorer-detail-panel{background:#fff}
+body.light .record-address-line,body.light .record-stat,body.light .detail-field,body.light .raw-data summary{background:#f5f9fc}
+body.light .record-stat b,body.light .detail-field b{color:#243c4e}
+body.light .record-fields{background:#dce7ed;border-color:#dce7ed}
+body.light .raw-data{border-color:#dce7ed}
+@media(max-width:850px){.record-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.page-controls{align-items:flex-start;flex-direction:column}.page-controls .tabs{margin:0}.record-address-line{align-items:flex-start;flex-direction:column;gap:7px}.record-stats{gap:7px}.record-stat{padding:11px}.record-stat b{font-size:11px}.record-fields{grid-template-columns:1fr}.detail-field{padding:10px 11px}.list-pagination{align-items:flex-start;flex-direction:column}.token-search-row{margin:10px 0}}
