@@ -69,7 +69,18 @@ function errorBox(error){return'<div class="empty">'+esc(error?.message||"Unable
 function recordAddress(x){return x.address||x.account||x.owner_address||x.jetton_master_address||x.master||"—"}
 function blockRows(data){const items=rows(data,"blocks");return table(["BLOCK","WORKCHAIN","SHARD","TRANSACTIONS","GENERATED"],items,b=>'<tr><td class="mono clickable" data-open-block="'+esc(b.seqno)+'">'+esc(number(b.seqno))+'</td><td>'+esc(b.workchain??"—")+'</td><td class="mono">'+esc(b.shard??"—")+'</td><td>'+esc(number(b.tx_count??b.transactions_count??b.transactions))+'</td><td>'+esc(date(b.gen_utime??b.utime))+'</td></tr>')}
 function transactionRows(data){const items=rows(data,"transactions");return table(["TRANSACTION HASH","ACCOUNT","LT","FEE","TIME"],items,t=>'<tr><td class="mono clickable" data-open-tx="'+esc(t.hash||t.transaction_hash||"")+'">'+esc(short(t.hash||t.transaction_hash,15,7))+'</td><td class="mono clickable" data-open-account="'+esc(t.account||"")+'">'+esc(short(t.account,10,6))+'</td><td>'+esc(number(t.lt))+'</td><td>'+esc(t.total_fees==null?"—":nanoTon(t.total_fees)+" TON")+'</td><td>'+esc(date(t.now??t.utime))+'</td></tr>')}
-function activityRows(data){const items=rows(data,"transactions");return items.slice(0,9).map(t=>'<div class="activity-row"><div class="activity-main"><b class="clickable" data-open-tx="'+esc(t.hash||"")+'">'+esc(short(t.hash,15,7))+'</b><small>'+esc(short(t.account,12,6))+' · '+esc(date(t.now??t.utime))+'</small></div><div class="activity-value">'+esc(t.total_fees??"—")+'<small>FEE</small></div></div>').join("")||'<div class="empty">No recent transactions returned.</div>'}
+function activityRows(data){
+ const items=rows(data,"transactions");
+ return items.slice(0,12).map(t=>{
+  const hash=t.hash||t.transaction_hash||"";
+  const source=t.in_msg?.source||t.source||t.account||"";
+  const destination=t.in_msg?.destination||t.destination||t.out_msgs?.[0]?.destination||"";
+  const rawAmount=t.in_msg?.value??t.value??null;
+  const amount=rawAmount===null?"—":nanoTon(rawAmount)+" TON";
+  const when=date(t.now??t.utime);
+  return '<article class="classic-tx-row"><span class="tx-direction">↙</span><div class="classic-tx-main"><div><b class="clickable" data-open-account="'+esc(source)+'">'+esc(short(source,13,6))+'</b><span class="tx-arrow">→</span><b class="clickable" data-open-account="'+esc(destination)+'">'+esc(short(destination,13,6))+'</b></div><small class="clickable" data-open-tx="'+esc(hash)+'">'+esc(short(hash,15,8))+' · '+esc(when)+'</small></div><strong class="classic-tx-amount">'+esc(amount)+'</strong></article>';
+ }).join("")||'<div class="empty">No recent transactions returned.</div>';
+}
 function coinPriceChange(v){if(v===undefined||v===null)return{label:"Not available",cls:""};return{label:(Number(v)>0?"+":"")+Number(v).toFixed(2)+"% · 24h",cls:Number(v)>=0?"positive":"negative"}}
 function svgLine(values){const vals=values.map(Number).filter(Number.isFinite);if(vals.length<2)return'<div class="empty">Market history is not available for this range.</div>';const lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||1;const pts=vals.map((v,i)=>[i/(vals.length-1)*700,155-(v-lo)/range*135]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");return'<svg class="chart" viewBox="0 0 700 180" role="img" aria-label="Market price history chart"><defs><linearGradient id="tonFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#56c9df" stop-opacity=".3"/><stop offset="1" stop-color="#56c9df" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L700 180 L0 180Z" fill="url(#tonFill)"/><path d="'+d+'" fill="none" stroke="#56c9df" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function rememberSearch(q,type){if(!q)return;let a=readStore("recent",[]).filter(x=>x.query!==q);a.unshift({query:q,type,at:Date.now()});writeStore("recent",a.slice(0,15))}
@@ -78,26 +89,25 @@ function saveAddress(address,label=""){if(!address)return;let items=readStore("s
 async function homePage(){
  currentPage="home";
  const appEl=$("app");
- appEl.innerHTML='<section class="gram-hero"><div class="gram-hero-copy"><div class="eyebrow"><span class="live-dot"></span> TON BLOCKCHAIN EXPLORER</div><h1>Explore the <em>TON</em> blockchain</h1><p>Search an address, TON domain, transaction or block.</p></div><div class="gram-hero-meta"><span class="network-live"><i></i><b id="homeStatus">CONNECTING</b></span><span class="hero-meta-note">Read-only · Public blockchain data</span></div></section><section class="gram-market" id="marketStrip">'+loading("Loading Toncoin market data")+'</section><section class="gram-network"><div class="gram-section-heading"><div><span class="eyebrow">NETWORK</span><h2>TON Mainnet</h2></div><span class="live-caption"><i></i> LIVE DATA</span></div><div class="metrics-grid gram-metrics" id="homeMetrics">'+loading()+'</div></section><div class="gram-columns"><section class="panel gram-panel">'+panelHead("BLOCKCHAIN","Latest transactions",'<button class="link-btn" data-page="transactions">VIEW ALL ↗</button>')+'<div id="homeTransactions">'+loading()+'</div></section><section class="panel gram-panel">'+panelHead("BLOCKCHAIN","Blocks",'<button class="link-btn" data-page="blocks">VIEW ALL ↗</button>')+'<div id="homeBlocks">'+loading()+'</div></section></div><section class="panel gram-panel gram-token-panel">'+panelHead("TON ECOSYSTEM","Tokens",'<button class="link-btn" data-page="tokens">VIEW ALL ↗</button>')+'<div id="homeTokens">'+loading()+'</div></section>';
- const tasks=[api("/api/market"),api("/api/network"),api("/api/blocks?limit=8&workchain=-1"),api("/api/transactions?limit=8"),api("/api/tokens?limit=6")];
+ appEl.innerHTML='<section class="classic-hero"><div class="classic-wordmark">TON</div><p class="classic-tagline">The TON blockchain explorer</p><form class="classic-search" id="homeSearchForm"><span>⌕</span><input id="homeSearchInput" autocomplete="off" placeholder="Address, alice.ton, transaction or block" aria-label="Search TON blockchain"><button type="submit" aria-label="Search">⌕</button></form><div class="classic-market" id="marketStrip">'+loading("Loading market data")+'</div></section><section class="classic-stats" id="homeMetrics">'+loading("Loading network statistics")+'</section><section class="classic-transactions panel" id="homeTransactions">'+panelHead("","Latest transactions",'<button class="link-btn" data-page="blocks">Blocks ›</button>')+'<div class="classic-activity-list">'+loading("Loading recent transactions")+'</div></section>';
+ const searchForm=$("homeSearchForm");
+ if(searchForm)searchForm.addEventListener("submit",e=>{e.preventDefault();resolveSearch($("homeSearchInput").value)});
+ const tasks=[api("/api/market"),api("/api/network"),api("/api/blocks?limit=8&workchain=-1"),api("/api/transactions?limit=12")];
  const results=await Promise.allSettled(tasks);
- const [market,net,blocks,tx,tokens]=results.map(x=>x.status==="fulfilled"?x.value:null);
+ const [market,net,blocks,tx]=results.map(x=>x.status==="fulfilled"?x.value:null);
  if(market){
   const change=coinPriceChange(market.price_change_percentage_24h);
-  $("marketStrip").innerHTML=marketCard("TON PRICE",money(market.current_price),"TON / USD")+marketCard("MARKET CAP",money(market.market_cap),"Market capitalization")+marketCard("24H CHANGE",esc(change.label),"Last 24 hours",change.cls)+marketCard("24H VOLUME",money(market.total_volume),"Trading volume");
+  $("marketStrip").innerHTML='<div class="market-pill"><span class="market-gem">◆</span><b>'+esc(money(market.current_price))+'</b><small>TON</small><i></i><b class="'+change.cls+'">'+esc(change.label)+'</b><i></i><span>Market cap <b>'+esc(money(market.market_cap))+'</b></span></div>';
  }else{
-  $("marketStrip").innerHTML=marketCard("TON PRICE","—","Market data unavailable")+marketCard("MARKET CAP","—","Not available")+marketCard("24H CHANGE","—","Not available")+marketCard("24H VOLUME","—","Not available");
+  $("marketStrip").innerHTML='<div class="market-pill market-unavailable"><span>TON market data unavailable</span></div>';
  }
  if(net){
-  $("homeStatus").textContent=network.toUpperCase()+" · CONNECTED";
-  $("homeMetrics").innerHTML=metric("MASTERCHAIN BLOCK",number(net.latest_block),"Latest indexed block","primary")+metric("TRANSACTIONS IN LAST BLOCK",number(net.latest_block_transactions),"Masterchain block")+metric("LAST BLOCK TIME",date(net.latest_block_time),"Block generation time")+metric("NETWORK",network.toUpperCase(),"TON blockchain");
+  $("homeMetrics").innerHTML=metric("MASTERCHAIN BLOCK",number(net.latest_block),"Latest masterchain block","classic-metric")+metric("TRANSACTIONS IN LAST BLOCK",number(net.latest_block_transactions),"Masterchain block","classic-metric")+metric("LAST BLOCK TIME",date(net.latest_block_time),"Block generation time","classic-metric")+metric("NETWORK",network.toUpperCase(),"TON blockchain","classic-metric");
  }else{
-  $("homeStatus").textContent="DATA UNAVAILABLE";
-  $("homeMetrics").innerHTML=metric("MASTERCHAIN BLOCK","—","Not available")+metric("TRANSACTIONS IN LAST BLOCK","—","Not available")+metric("LAST BLOCK TIME","—","Not available")+metric("NETWORK",network.toUpperCase(),"Provider unavailable");
+  $("homeMetrics").innerHTML=metric("MASTERCHAIN BLOCK","—","Not available","classic-metric")+metric("TRANSACTIONS IN LAST BLOCK","—","Not available","classic-metric")+metric("LAST BLOCK TIME","—","Not available","classic-metric")+metric("NETWORK",network.toUpperCase(),"Provider unavailable","classic-metric");
  }
- $("homeTransactions").innerHTML=tx?transactionRows(tx):errorBox(results[3].reason);
- $("homeBlocks").innerHTML=blocks?blockRows(blocks):errorBox(results[2].reason);
- $("homeTokens").innerHTML=tokens?tokenTable(tokens,true):errorBox(results[4].reason);
+ const list=$("homeTransactions").querySelector(".classic-activity-list");
+ if(list)list.innerHTML=tx?activityRows(tx):errorBox(results[3].reason);
 }
 function tokenTable(data,compact=false){const items=rows(data,"jetton_masters");return table(compact?["TOKEN","MASTER ADDRESS","SUPPLY"]:["TOKEN","SYMBOL","MASTER ADDRESS","SUPPLY","DECIMALS"],items,t=>'<tr><td><b>'+esc(t.name||t.jetton_name||"Unnamed Jetton")+'</b></td>'+(compact?"":'<td>'+esc(t.symbol??"—")+'</td>')+'<td class="mono clickable" data-open-account="'+esc(t.address||"")+'">'+esc(short(t.address,15,7))+'</td><td>'+esc(tokenAmount(t.total_supply,t.decimals))+'</td>'+(compact?"":'<td>'+esc(t.decimals??"—")+'</td>')+'</tr>')}
 async function blocksPage(){
