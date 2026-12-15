@@ -2,37 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820">
-<meta name="description" content="TONSCOPE — an independent TON blockchain explorer for blocks, transactions, accounts, tokens, NFTs and network statistics.">
-<title>TONSCOPE — TON Explorer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/styles.css?v=2.0.0">
+<meta name="theme-color" content="#0b1018">
+<meta name="description" content="A clean, read-only TON blockchain explorer for blocks, transactions, accounts and tokens.">
+<title>TON Explorer</title>
+<link rel="stylesheet" href="/static/styles.css?v=3.0.0">
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="/" data-page="home" aria-label="TONSCOPE home"><span class="brand-mark">T</span><span class="brand-copy"><b>TON<span>SCOPE</span></b><small>TON BLOCKCHAIN EXPLORER</small></span></a>
-  <form class="global-search" id="searchForm"><span class="search-mark">⌕</span><input id="searchInput" autocomplete="off" placeholder="Address, .ton domain, transaction or block"><kbd>↵</kbd><button aria-label="Search">Search</button></form>
-  <nav class="desktop-nav" aria-label="Main navigation">
-    <button class="nav-tab active" data-page="home">Home</button>
-    <button class="nav-tab" data-page="blocks">Blocks</button><button class="nav-tab" data-page="transactions">Transactions</button>
-    <button class="nav-tab" data-page="tokens">Tokens</button>
-    <button class="nav-tab" data-page="stats">Stats</button>
-    <button class="nav-tab" data-page="saved">Saved</button>
-    <div class="more-wrap"><button class="nav-tab" id="moreButton">More⌄</button><div class="more-menu" id="moreMenu">
-      <button data-page="nfts">NFT collections</button><button data-page="domains">TON domains</button><button data-page="validators">Validators</button><button data-page="config">Blockchain config</button><button data-page="tools">Tools</button><button data-page="api">API status</button><button data-page="settings">Settings</button><button data-page="privacy">Privacy</button><button data-page="terms">Terms of use</button><button data-page="legal">Legal</button>
-    </div></div>
-  </nav>
+  <a class="brand" href="/" data-page="home" aria-label="TON Explorer home"><span class="brand-mark">TON</span><span class="brand-copy"><b>TON <span>EXPLORER</span></b><small>BLOCKCHAIN EXPLORER</small></span></a>
+  <form class="global-search" id="searchForm"><span class="search-mark">⌕</span><input id="searchInput" autocomplete="off" placeholder="Address, alice.ton, transaction or block"><kbd>↵</kbd><button aria-label="Search">Search</button></form>
+  <nav class="desktop-nav" aria-label="Main navigation"><button class="nav-tab active" data-page="home">Home</button><button class="nav-tab" data-page="blocks">Blocks</button><button class="nav-tab" data-page="transactions">Transactions</button><button class="nav-tab" data-page="tokens">Tokens</button></nav>
   <div class="header-actions"><label class="network-picker"><span>NETWORK</span><select id="networkSelect"><option value="mainnet">Mainnet</option><option value="testnet">Testnet</option></select></label><button class="icon-btn" id="themeButton" aria-label="Change theme" title="Toggle theme">◐</button><button class="icon-btn mobile-menu" id="mobileMenuButton" aria-label="Open menu">☰</button></div>
 </header>
-<div id="mobileDrawer" class="mobile-drawer">
-  <button data-page="home">Home</button><button data-page="blocks">Blocks</button><button data-page="transactions">Transactions</button><button data-page="tokens">Tokens</button><button data-page="stats">Stats</button><button data-page="saved">Saved addresses</button><button data-page="nfts">NFTs</button><button data-page="domains">TON domains</button><button data-page="validators">Validators</button><button data-page="config">Blockchain config</button><button data-page="tools">Tools</button><button data-page="api">API status</button><button data-page="settings">Settings</button>
-</div>
-<main id="app" class="app-main"><div class="boot-loading">Loading TONSCOPE…</div></main>
-<footer class="site-footer"><div class="footer-brand"><b>TON<span>SCOPE</span></b><small>Independent TON blockchain explorer</small></div><div class="footer-links"><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">TON docs</a><a href="/api/health" target="_blank">API</a><a href="#" data-page="privacy">Privacy</a><a href="#" data-page="terms">Terms</a><a href="#" data-page="legal">Legal</a><a href="https://github.com/Kourosh921/TONSCOPE" target="_blank" rel="noreferrer">GitHub</a></div><span class="footer-note">Read-only · Verify important data independently</span></footer>
-<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-<button class="active" data-page="home"><i>⌂</i><span>Home</span></button><button data-page="blocks"><i>▦</i><span>Blocks</span></button><button data-page="stats"><i>▥</i><span>Stats</span></button><button data-page="saved"><i>☆</i><span>Saved</span></button><button id="mobileMoreButton"><i>•••</i><span>More</span></button>
-</nav>
+<div id="mobileDrawer" class="mobile-drawer"><button data-page="home">Home</button><button data-page="blocks">Blocks</button><button data-page="transactions">Transactions</button><button data-page="tokens">Tokens</button></div>
+<main id="app" class="app-main"><div class="boot-loading">Loading TON Explorer…</div></main>
+<footer class="site-footer"><div class="footer-brand"><b>TON <span>EXPLORER</span></b><small>Independent TON blockchain explorer</small></div><div class="footer-links"><a href="https://docs.ton.org/" target="_blank" rel="noreferrer">TON docs</a><a href="/api/health" target="_blank">API status</a><a href="https://github.com/Kourosh921/TONSCOPE" target="_blank" rel="noreferrer">Source code</a></div><span class="footer-note">Read-only blockchain data</span></footer>
+
 <div id="toast" class="toast" role="status"></div>
 <script src="/static/app.js?v=2.0.0"></script>
 </body></html>
