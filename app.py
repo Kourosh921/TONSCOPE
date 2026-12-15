@@ -19,7 +19,7 @@ CACHE_SECONDS = 25
 STALE_SECONDS = 180
 
 app = FastAPI(
-    title="TONSCOPE API",
+    title="TON Explorer API",
     description="Independent read-only TON blockchain explorer API",
     version=APP_VERSION,
 )
@@ -63,7 +63,7 @@ async def ton_get(
     if cached and now - cached[0] < CACHE_SECONDS:
         return cached[1]
 
-    headers = {"Accept": "application/json", "User-Agent": f"TONSCOPE/{APP_VERSION}"}
+    headers = {"Accept": "application/json", "User-Agent": f"TON Explorer/{APP_VERSION}"}
     if API_KEY:
         headers["X-API-Key"] = API_KEY
 
@@ -129,7 +129,7 @@ async def external_get(url: str, cache_key: str, ttl: int = 60) -> Any:
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT, headers={
             "Accept": "application/json",
-            "User-Agent": f"TONSCOPE/{APP_VERSION}",
+            "User-Agent": f"TON Explorer/{APP_VERSION}",
         }) as client:
             response = await client.get(url)
             response.raise_for_status()
@@ -164,7 +164,7 @@ async def home():
 async def health():
     return {
         "status": "ok",
-        "service": "TONSCOPE",
+        "service": "TON Explorer",
         "version": APP_VERSION,
         "provider": "TON Center API v3",
         "read_only": True,
