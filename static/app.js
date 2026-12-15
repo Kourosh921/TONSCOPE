@@ -232,6 +232,6 @@ $("themeButton").addEventListener("click",toggleTheme);
 if($("moreButton"))$("moreButton").addEventListener("click",()=>$("moreMenu").classList.toggle("open"));
 $("mobileMenuButton").addEventListener("click",()=>$("mobileDrawer").classList.toggle("open"));
 if($("mobileMoreButton"))$("mobileMoreButton").addEventListener("click",()=>$("mobileDrawer").classList.toggle("open"));
-document.addEventListener("click",e=>{if(!e.target.closest(".more-wrap"))$("moreMenu").classList.remove("open");if(!e.target.closest("#mobileDrawer")&&!e.target.closest("#mobileMenuButton")&&!e.target.closest("#mobileMoreButton"))$("mobileDrawer").classList.remove("open")});
+document.addEventListener("click",e=>{if(!e.target.closest(".more-wrap")&&$("moreMenu"))$("moreMenu").classList.remove("open");if(!e.target.closest("#mobileDrawer")&&!e.target.closest("#mobileMenuButton")&&!e.target.closest("#mobileMoreButton"))$("mobileDrawer").classList.remove("open")});
 if(localStorage.getItem(stateKey("theme"))==="light")document.body.classList.add("light");
 openPage("home");
