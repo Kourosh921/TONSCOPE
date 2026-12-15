@@ -41,3 +41,85 @@ body.light .record-fields{background:#dce7ed;border-color:#dce7ed}
 body.light .raw-data{border-color:#dce7ed}
 @media(max-width:850px){.record-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.page-controls{align-items:flex-start;flex-direction:column}.page-controls .tabs{margin:0}.record-address-line{align-items:flex-start;flex-direction:column;gap:7px}.record-stats{gap:7px}.record-stat{padding:11px}.record-stat b{font-size:11px}.record-fields{grid-template-columns:1fr}.detail-field{padding:10px 11px}.list-pagination{align-items:flex-start;flex-direction:column}.token-search-row{margin:10px 0}}
+
+
+/* Visual polish pass — refined hierarchy, responsive behavior and interaction states */
+:root{
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);
+  --card-shadow:0 12px 32px #00000018;
+}
+::selection{background:#269fe055;color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button,a,select{ -webkit-tap-highlight-color:transparent }
+button{transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.panel,.metric,.market-item,.info-card,.record-stat,.gram-explore-links button{
+  transition:border-color .2s ease,background .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.panel:hover,.metric:hover,.market-item:hover,.info-card:hover,.record-stat:hover{
+  border-color:#345674;
+  box-shadow:var(--card-shadow);
+}
+.gram-explore-links button:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0003}
+.primary-btn:hover,.global-search button:hover{filter:brightness(1.09);box-shadow:0 5px 18px #269fe033}
+.outline-btn:hover,.icon-btn:hover,.tab:hover{border-color:#3b86b5;color:#eaf7ff}
+.global-search:focus-within{border-color:var(--accent);box-shadow:var(--focus-ring)}
+.field:focus{border-color:var(--accent);box-shadow:var(--focus-ring)}
+.site-header{box-shadow:0 8px 26px #00000012}
+.brand-mark{flex-shrink:0}
+.brand-copy b{letter-spacing:1.35px}
+.nav-tab{transition:background .16s ease,color .16s ease}
+.nav-tab.active{color:#eaf8ff}
+.gram-hero{padding-top:22px}
+.gram-hero h1{max-width:760px}
+.gram-market .market-item{position:relative;overflow:hidden}
+.gram-market .market-item:after{
+  content:"";position:absolute;inset:auto 0 0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.35
+}
+.gram-metrics .metric strong,.gram-market .market-item strong{font-variant-numeric:tabular-nums;letter-spacing:-.7px}
+.gram-panel,.explorer-list-panel,.explorer-detail-panel{box-shadow:0 8px 28px #00000014}
+.gram-panel .data-table tbody tr,.explorer-list-panel .data-table tbody tr{transition:background .15s ease}
+.data-table td,.data-table th{vertical-align:middle}
+.data-table td:first-child,.data-table th:first-child{padding-left:12px}
+.data-table td:last-child,.data-table th:last-child{padding-right:12px}
+.record-address-line{box-shadow:inset 0 1px #ffffff05}
+.record-stat{background:linear-gradient(145deg,#17283c,#132236)}
+.record-stat b{line-height:1.55}
+.detail-field{min-height:44px}
+.raw-data summary:hover{color:var(--accent)}
+.toast{backdrop-filter:blur(14px)}
+.mobile-bottom-nav button{min-height:48px;justify-content:center}
+.mobile-bottom-nav button.active i{transform:translateY(-1px)}
+.mobile-bottom-nav button i{transition:transform .16s ease}
+@media(min-width:1200px){
+  .app-main{padding-top:30px}
+  .gram-market{gap:12px}
+  .gram-metrics{gap:12px}
+  .gram-columns{gap:15px}
+  .gram-panel{padding:19px}
+}
+@media(max-width:850px){
+  .site-header{gap:10px}
+  .app-main{min-height:calc(100vh - 125px)}
+  .gram-hero{gap:12px}
+  .gram-panel .data-table{min-width:560px}
+  .explorer-list-panel .data-table{min-width:520px}
+}
+@media(max-width:560px){
+  .brand-copy b{letter-spacing:.8px}
+  .global-search{flex:1}
+  .global-search button{min-width:46px}
+  .gram-hero h1{letter-spacing:-1.1px}
+  .gram-hero p{line-height:1.65}
+  .gram-market .market-item,.gram-metrics .metric{border-radius:11px}
+  .gram-market .market-item strong{font-size:clamp(15px,4.6vw,18px)}
+  .gram-metrics .metric strong{font-size:clamp(16px,4.8vw,19px)}
+  .gram-section-heading h2{font-size:14px}
+  .gram-panel .panel-head h3{font-size:13px}
+  .record-address-line code{font-size:9px}
+  .site-footer{gap:10px}
+  .footer-links{flex-wrap:wrap;row-gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
