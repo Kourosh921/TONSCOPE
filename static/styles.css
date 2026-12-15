@@ -219,3 +219,72 @@ html,body{background:#101010!important;color:#f4f4f4}
 @media(max-width:900px){.site-header{padding:0 18px}.app-main{padding-left:18px;padding-right:18px}}
 @media(max-width:650px){.site-header{gap:10px;padding:0 11px}.site-header .desktop-nav{gap:0}.site-header .nav-tab{padding:8px 6px;font-size:9px}.site-header .brand-copy b{font-size:11px}.site-header .header-actions .network-picker{display:none}.app-main{padding:22px 12px 45px}.classic-wordmark{font-size:31px}.classic-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.classic-stats .metric{min-height:88px;padding:12px}.classic-stats .metric strong{font-size:17px}.market-pill{gap:7px;padding:6px 9px;font-size:9px}.market-pill b{font-size:10px}.classic-transactions{padding:11px}.classic-tx-main b{font-size:9px}.classic-tx-amount{font-size:9px}}
 @media(max-width:420px){.site-header .brand-copy{display:none}.site-header .desktop-nav{margin-left:auto}.site-header .nav-tab{font-size:8px;padding:7px 5px}.site-header .icon-btn{display:none}.classic-market{overflow:hidden}.market-pill{gap:6px}.market-pill span:last-child{font-size:8px}}
+
+
+/* Final homepage refinement */
+.site-header{padding-left:max(20px,calc((100% - 850px)/2));padding-right:max(20px,calc((100% - 850px)/2))}
+.site-header .brand-mark{width:31px;height:31px;font-size:10px}
+.site-header .desktop-nav{display:flex}
+.site-header .mobile-menu{display:none}
+.app-main{width:min(850px,calc(100% - 36px));padding-top:29px}
+.classic-hero{padding-bottom:23px}
+.classic-wordmark{font-size:38px;letter-spacing:-2px}
+.classic-tagline{font-size:12px;margin-bottom:18px}
+.classic-network-status{display:flex;justify-content:center;align-items:center;gap:7px;margin:-2px auto 13px;font-size:8px;letter-spacing:.7px;color:#8d8d8d}
+.classic-network-status i{width:6px;height:6px;border-radius:50%;background:#35c77a;box-shadow:0 0 9px #35c77a88}
+.classic-network-status span{color:#555}
+.classic-market{min-height:39px}
+.market-pill{gap:13px;padding:7px 14px;min-height:36px}
+.market-value{display:flex;align-items:center;gap:7px}
+.market-value b{font-size:12px}
+.market-sparkline{width:65px;height:20px;color:#9b8cff}
+.market-change{font-size:10px;white-space:nowrap}
+.market-change.positive{color:#39ca80}.market-change.negative{color:#eb737b}
+.market-secondary{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.market-secondary small{font-size:9px;color:#999}
+.market-secondary b{font-size:10px}
+.market-divider{width:1px;height:17px;background:#414141;flex:0 0 1px}
+.classic-stats{gap:10px;margin-bottom:13px}
+.classic-stats .metric{min-height:94px;background:#222;border-color:#2e2e2e}
+.classic-stats .metric strong{font-size:18px;letter-spacing:-.45px}
+.classic-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.classic-columns .classic-transactions{width:100%;min-width:0;margin:0}
+.classic-transactions{padding:13px 13px 8px}
+.classic-transactions .panel-head{min-height:31px}
+.classic-transactions .panel-head h3{font-size:12px}
+.classic-transactions .panel-head>div{min-width:0}
+.classic-activity-list .classic-tx-row{gap:9px;min-height:57px}
+.classic-tx-main b{font-size:9px}
+.classic-tx-main small{font-size:8px}
+.classic-tx-amount{font-size:9px}
+.classic-block-row{display:flex;align-items:center;gap:10px;min-height:57px;padding:8px 1px;border-bottom:1px solid #303030}
+.classic-block-row:last-child{border-bottom:0}
+.block-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:#302d49;color:#a99aff;font-size:14px}
+.classic-block-main{flex:1;min-width:0}
+.classic-block-main b{font-size:10px;color:#a99aff;font-weight:600}
+.classic-block-main small{display:block;margin-top:4px;font-size:8px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.classic-block-row>strong{font-size:10px;color:#eee;white-space:nowrap}
+.classic-block-row>strong small{font-size:8px;color:#999;font-weight:400}
+.site-footer{width:min(850px,calc(100% - 36px))}
+@media(max-width:850px){.site-header{padding:0 18px}.app-main{width:calc(100% - 36px)}}
+@media(max-width:650px){
+ .site-header .desktop-nav{display:none}
+ .site-header .mobile-menu{display:block}
+ .app-main{width:calc(100% - 24px);padding-top:22px}
+ .classic-columns{grid-template-columns:1fr}
+ .classic-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-pill{width:100%;justify-content:space-around;gap:6px;padding:7px 8px}
+ .market-sparkline{width:42px}
+ .market-secondary{display:grid;gap:2px}
+ .market-secondary small{font-size:8px}
+ .market-secondary b{font-size:9px}
+ .market-value{gap:4px}
+ .market-value b{font-size:10px}
+ .market-change{font-size:9px}
+}
+@media(max-width:390px){
+ .market-sparkline{display:none}
+ .market-pill{gap:5px}
+ .market-secondary b{font-size:8px}
+ .market-divider{height:14px}
+}
